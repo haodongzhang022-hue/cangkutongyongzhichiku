@@ -1,5 +1,5 @@
 {
-  "version": "0.4.0",
+  "version": "0.5.0",
   "updated": "2025-09-08",
   "purpose": "条件触发规则库：任意输入文本（需求/变更/报错）与 keywords 匹配命中 → 按 action 执行 → 按 verify 验收。消费方：scripts/trigger-match.mjs（引擎）、.cnb.yml（流水线 smoke）、任何协作会话。",
   "evaluation": "为真才算触发成功：命中规则 + 执行 action + 验收通过（verify 的 pass 条件达成且有证据）。只命中不验收 = 无效触发。",
@@ -399,6 +399,45 @@
         ],
         "evidence": [
           "verify 输出"
+        ]
+      }
+    },
+    {
+      "id": "TRG-SELF-RUNNER",
+      "name": "本地云端构建分流 / 自托管 Runner",
+      "priority": "P2",
+      "keywords": [
+        "本地构建",
+        "云端构建",
+        "构建分流",
+        "本地跑",
+        "自托管",
+        "自定义构建机",
+        "runner",
+        "自建节点",
+        "本地节点",
+        "不在云端构建",
+        "ARM 构建",
+        "接入构建机"
+      ],
+      "action": {
+        "scenario": "cross-repo",
+        "guide": "docs/capabilities/local-cloud-build-split.md",
+        "artifact": [
+          "runner 分流配置（namespace: group + tags）",
+          "自托管节点接入并打标签"
+        ]
+      },
+      "verify": {
+        "type": "script+manual",
+        "check": "templates/.cnb.yml 含 runner 分流注释 + capability 文档齐全",
+        "pass": [
+          "scripts/verify.mjs exit 0",
+          "分流配置模板存在"
+        ],
+        "evidence": [
+          "verify 输出",
+          "templates/.cnb.yml 注释"
         ]
       }
     },

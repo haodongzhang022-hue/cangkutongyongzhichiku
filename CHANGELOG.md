@@ -2,6 +2,16 @@
 
 本仓库采用「新增代替修改」：升级优先新增，旧条目不删不改，全部留痕。
 
+## [v0.5.0] · 2025-09-08 · 本地↔云端构建分流（L1 基建）
+
+- 新增能力规范 `docs/capabilities/local-cloud-build-split.md`：本地↔云端构建分流机制（self-hosted runner / 自定义构建机），覆盖 runner.namespace+tags 调度要点、自托管节点接入指引、与 L0 基础镜像配合、分流验收与留痕；
+- `templates/.cnb.yml` 内嵌运行环境分流注释：默认走官方节点池，需本地可跑 / 架构强依赖时用 `runner.namespace: group` + `runner.tags` 分流到自托管节点；
+- `registry/triggers.json` 新增 TRG-SELF-RUNNER 规则（12 关键词：本地构建/分流/自托管/runner/接入构建机等），规则总数 12 → 14；
+- `registry/function-index.json` 新增 F-B4「本地云端构建分流」功能条目（触发/动作/验证）；
+- `scripts/validate.mjs` 收录新骨架（docs/capabilities/local-cloud-build-split.md + templates 分流引用，37 → 38 项）；
+- `scripts/verify.mjs` 新增 4 项行为断言（分流文档要点 / templates 分流注释 / TRG-SELF-RUNNER / F-B4），验收 13 → 17 项；
+- README 能力地图与仓库结构、docs 索引、功能索引页同步更新（能力地图新增「本地↔云端构建分流」行，规则计数更新为 14 条）。
+
 ## [v0.4.0] · 2025-09-08 · 可迭代基础镜像（L0 基建）
 
 - 新增 `image/Dockerfile`：通用可迭代基础镜像（Node 20 + pnpm + git/curl/jq/unzip + ca-certificates），新仓库不再从空仓构建；

@@ -7,6 +7,7 @@
 | batch-build-test.md | 批量汇总构建与测试：等待窗口、一次性构建、汇总报告、每测试后单独关闭 |
 | secretary-team.md | 秘书团：折叠层、主动汇报、人类 inbox、指令卡、互斥锁 |
 | cross-repo-collab.md | 跨仓库协作开启规范：登记、授权、接力卡跨界、门禁互通 |
+| local-cloud-build-split.md | 本地↔云端构建分流：runner.namespace+tags 调度、自托管接入、与基础镜像配合 |
 
 ## 基建资产
 | 路径 | 内容 |

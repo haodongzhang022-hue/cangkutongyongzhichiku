@@ -14,6 +14,19 @@
 #     docker:
 #       image: node:20                 # 按技术栈换镜像，例如 python:3.12 / golang:1.22
 #
+#
+# ★ 运行环境分流（本地↔云端协同，可选项）——默认走官方节点池，无需配置；
+#   需要「本地机器可跑 / 架构强依赖」（如 ARM 服务端、iOS/Windows 打包）时，
+#   把对应 job 用 runner 显式调度到本机自托管节点（见 docs/capabilities/local-cloud-build-split.md）：
+#
+#     runner:
+#       namespace: group          # 必需：用根组织自托管节点
+#       tags: [linux, arm64]      # 必需：与自托管节点标签匹配（超集命中）
+#       cpus: 4                   # 可选：Linux+Docker 节点生效
+#
+#   轻量校验走默认（云端），高负载/架构强依赖部分再单独加一个带 runner 的 pipeline 分流。
+#
+
 # 下面默认使用方式A（docker.build），首次会自动构建镜像（有缓存），之后秒级启动。
 # 新仓库需先复制 image/Dockerfile 到本地（方式A）或改为引用制品库镜像（方式B）。
 

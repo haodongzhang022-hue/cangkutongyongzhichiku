@@ -105,6 +105,34 @@ await check('流水线: 基础镜像构建任务存在', async () => {
   return { ok: missing.length === 0, evidence: missing.length ? '缺: ' + missing.join(',') : '镜像构建 pipeline 已配置' };
 });
 
+// 11) L1 本地↔云端分流 capability 文档行为要点：覆盖 runner 分流 + 自托管接入
+await check('本地云端分流: capability 文档要点齐全', async () => {
+  const d = await src('docs/capabilities/local-cloud-build-split.md');
+  const need = ['runner.namespace', 'runner.tags', 'namespace: group', 'self-hosted', 'docker.build', 'copy-on-write'];
+  const missing = need.filter(k => !d.includes(k));
+  return { ok: missing.length === 0, evidence: missing.length ? '缺: ' + missing.join(',') : '分流文档要点齐全' };
+});
+// 12) L1 分流模板断言：templates/.cnb.yml 含 runner 分流注释指引
+await check('本地云端分流: templates 含 runner 分流注释', async () => {
+  const t = await src('templates/.cnb.yml');
+  const need = ['local-cloud-build-split', 'runner:', 'namespace: group', 'tags: [linux, arm64]'];
+  const missing = need.filter(k => !t.includes(k));
+  return { ok: missing.length === 0, evidence: missing.length ? '缺: ' + missing.join(',') : '分流配置注释已内嵌' };
+});
+// 13) L1 规则库断言：已注册 TRG-SELF-RUNNER 规则
+await check('本地云端分流: triggers 含 TRG-SELF-RUNNER', async () => {
+  const db = JSON.parse(await src('registry/triggers.json'));
+  const hit = (db.rules || []).find(r => r.id === 'TRG-SELF-RUNNER');
+  return { ok: !!hit, evidence: hit ? '规则已注册 keywords=' + hit.keywords.length : '未找到 TRG-SELF-RUNNER' };
+});
+// 14) L1 功能索引断言：已收录 F-B4
+await check('本地云端分流: 功能索引含 F-B4', async () => {
+  const db = JSON.parse(await src('registry/function-index.json'));
+  const funcs = (db.categories || []).flatMap(c => c.functions || []);
+  const hit = funcs.find(f => f.id === 'F-B4');
+  return { ok: !!hit, evidence: hit ? 'F-B4 已收录, triggers=' + hit.triggers.length : '未找到 F-B4' };
+});
+
 console.log('=== 功能级验收报告（行为断言，非存在性检查） ===');
 for (const r of results) console.log(`[${r.ok ? 'PASS' : 'FAIL'}] ${r.name} — ${r.evidence}`);
 const failed = results.filter(r => !r.ok).length;
