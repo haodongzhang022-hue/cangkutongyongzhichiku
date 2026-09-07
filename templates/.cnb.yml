@@ -1,22 +1,32 @@
-# 新仓库通用流水线模板
-# 能力：批量汇总构建 + 一次性测试 + 逐项关闭（详情见通用能力库 docs/capabilities/batch-build-test.md）
-name: <repo>-ci
+# 新仓库通用流水线模板（CNB 官方语法：触发分支/事件 → Pipeline → Stage → Job）
+# 能力：批量汇总构建 + 测试一次跑完 + 评审前置门禁（详见通用能力库 docs/best-practices/scenarios/batch.md）
 main:
   push:
-    - docker:
+    - name: build-test
+      docker:
         image: node:20            # 按技术栈换镜像，例如 python:3.12 / golang:1.22
       volumes:
         - /root/.npm:copy-on-write # 声明式缓存：批内共享依赖，一次安装
-      stages:
-        - npm install
-        - npm test -- --runInBand  # 测试一次跑完，结果逐项关闭对应条目
       runner:
         cpus: 2
-  merge_request:                  # 评审前置校验（按需启用；事件名以 CNB 文档为准）
-    - docker:
-        image: node:20
       stages:
-        - npm run lint
+        - name: install-test
+          jobs:
+            - name: install
+              script: npm install
+            - name: test
+              script: npm test -- --runInBand
+  pull_request:
+    - name: pre-review-lint
+      docker:
+        image: node:20
+      runner:
+        cpus: 2
+      stages:
+        - name: lint
+          jobs:
+            - name: lint
+              script: npm run lint
 $:                                # 云原生开发环境（可选，branch-as-environment）
   vscode:
     - docker:

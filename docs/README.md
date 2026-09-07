@@ -11,7 +11,9 @@
 ## 参考与治理
 | 文档 | 内容 |
 |---|---|
-| best-practices/cnb-showcase.md | CNB showcase 最佳实践摘录 → 本地落地映射（带真实链接） |
+| best-practices/README.md | 情景化最佳实践手册：遇事按 触发信号 → 步骤 → 产物 执行（入口） |
+| best-practices/scenarios/ | 10 个情景文档（新建仓库/新任务/评审/批量/跨仓/卡住/升级/沉淀/拍板/密钥） |
+| best-practices/cnb-showcase.md | CNB showcase 能力摘录 → 本地落地映射（带真实链接） |
 | iteration/iteration-model.md | 迭代模型：L0–L4 分层、新增代替修改、smoke-test 门禁 |
 | gates/gates.md | 通用门禁组：门禁清单、状态机、灌入方式 |
 
@@ -21,5 +23,6 @@
 | templates/README.template.md | 新仓库 README 模板（声明头 + 定位 + 能力清单） |
 | templates/.cnb.yml | 新仓库通用流水线模板（批量构建+测试） |
 | templates/ISSUE_TEMPLATE.md | Issue 声明头模板（module/version/type/target/depends_on） |
+| .cnb/ISSUE_TEMPLATE/1-general.md | CNB 官方约定目录的 Issue 模板（Markdown 格式） |
 | scripts/validate.mjs | 本仓库骨架批量校验（依赖零安装） |
 | scripts/batch-test-summary.ps1 | 批量测试结果汇总 + 逐项关闭标记示例 |

@@ -18,12 +18,13 @@
 | 秘书团 | 多秘书折叠层协作：目标登记、主动汇报、人类 inbox 拍板、指令卡投递 | docs/capabilities/secretary-team.md |
 | 跨仓库协作开启规范 | 仓库登记、接力卡跨仓流转、限时限地限权授权、门禁互通 | docs/capabilities/cross-repo-collab.md |
 | CNB 最佳实践参考 | cnb.cool/examples/showcase 能力清单 → 本体系落地映射（带真实链接） | docs/best-practices/cnb-showcase.md |
+| 情景化最佳实践手册 | 遇到同类事情按情景直接执行（触发信号 → 步骤 → 产物），先查它 | docs/best-practices/README.md |
 | 迭代模型 | 分层版本节奏（L0–L4）、新增代替修改、smoke-test 全绿门禁 | docs/iteration/iteration-model.md |
 | 通用门禁组 | 门禁定义与状态机（可被自动化坐标系消费） | docs/gates/gates.md |
 
 ## 快速开始：新建仓库如何继承本库能力
 
-**方式 A（推荐）——模板继承**：复制 `templates/` 到新仓库（README 模板 / .cnb.yml 模板 / Issue 模板），按模板注释补全；需要细化机制的仓库再引用对应 `docs/capabilities/*.md`。
+**方式 A（推荐）——模板继承**：复制 `templates/` 与 `.cnb/ISSUE_TEMPLATE/` 到新仓库（README 模板 / .cnb.yml 模板 / Issue 模板），按模板注释补全；需要细化机制的仓库再引用对应 `docs/capabilities/*.md` 与情景手册 `docs/best-practices/README.md`。
 
 **方式 B——云端快速继承**（新仓库在 cnb.cool 已建立时）：在云原生开发中执行 `cnb-init-from` 迁移已有仓库，或直接以本库 `templates/.cnb.yml` 为骨架新建 .cnb.yml 与 README。
 
@@ -36,13 +37,16 @@
 ```
 cangkutongyongzhichiku/
 ├── README.md                 # 本文件：定位 + 能力地图 + 快速开始
-├── .cnb.yml                  # 声明式流水线：批量校验 + 汇总（演示批量构建测试）
+├── .cnb.yml                  # 声明式流水线（Pipeline/Stage/Job 三层：批量校验 + 汇总）
+├── .cnb/                      # CNB 仓库级约定配置
+│   └── ISSUE_TEMPLATE/          # Issue 模板（官方约定目录）
 ├── CHANGELOG.md              # 版本留痕（新增代替修改）
 ├── .gitignore
 ├── docs/
 │   ├── README.md             # 文档索引
 │   ├── capabilities/         # 能力规范（评审/批量构建测试/秘书团/跨仓库协作）
-│   ├── best-practices/       # CNB showcase 最佳实践参考与落地映射
+│   ├── best-practices/       # 情景化最佳实践：README 索引 + scenarios/ 情景 + showcase 参考
+│   │   └── scenarios/        # 情景文档（遇到同类事情照做）
 │   ├── iteration/            # 迭代模型
 │   └── gates/                # 通用门禁组
 ├── templates/                # 可复用模板（新仓库一键继承）

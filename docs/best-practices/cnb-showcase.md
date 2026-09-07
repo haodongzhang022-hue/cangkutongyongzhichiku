@@ -2,6 +2,7 @@
 
 > 来源：https://cnb.cool/examples/showcase （README = 全清单），生态组示例 https://cnb.cool/examples/ecosystem/ ，文档 https://docs.cnb.cool/zh/llms.txt 。
 > 原则：只借鉴模式，不绑定平台；术语用官方名，不编造。
+> 使用入口：日常遇到事情先查 情景化手册（`docs/best-practices/README.md` → scenarios/），本文件为平台能力参考。
 
 ## 借什么、怎么落（映射表）
 
