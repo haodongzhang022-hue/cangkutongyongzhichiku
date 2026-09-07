@@ -36,7 +36,7 @@
 
 **方式 D——调用桥头堡（真·桥头堡）**：需要跑本库引擎时，不复制 .mjs，而是**调用命令**——clone 本库后 `node bin/cnb-kit.mjs <trigger|validate|verify>`，或发布 `@cnb/base-kit` npm 包后 `npx cnb-kit ...` 跨仓库直调（详见 docs/capabilities/bridgehead-inherit.md 的三档调用深度）。引擎升级一处、全仓库随依赖同步。
 
-三条路都导向同一个结果：新仓库天生具备 基础镜像 / 评审机制 / 批量构建测试 / 协作规范引用，起步即达标。
+四种方式（A/B/C/D）都导向同一个结果：新仓库天生具备 基础镜像 / 评审机制 / 批量构建测试 / 协作规范引用，起步即达标。
 
 > **不空仓起步**：从本库 `image/` 目录复制 `Dockerfile` 到新仓库（或引用制品库 `base-node` 镜像），`.cnb.yml` 构建环境不再裸用 `node:20`，首次 docker.build 自动缓存，之后秒级启动——不再每次从零 npm install。
 

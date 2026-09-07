@@ -18,8 +18,8 @@
 | F-B1 新建仓库并继承基线 | 新建仓库/初始化/cnb-init-from | git init+remote → 复制 templates/ 与 .cnb/ISSUE_TEMPLATE/ → 填声明头 → 首跑流水线全绿 | README+.cnb.yml+模板 | verify 全 PASS 且云端 pipeline green |
 | F-B2 能力启用勾选 | 启用能力/能力清单 | README 能力清单勾选，落实证据一致 | 勾选状态+落实文件 | 勾选项与落实一致且有证据 |
 | F-B3 **可迭代基础镜像** | 基础镜像/不空仓/秒级构建 | image/Dockerfile 定义通用环境（Node+pnpm+工具）→ 流水线 docker.build 构建→新仓库继承 | image/Dockerfile+使用文档 | Dockerfile 存在、预装 pnpm、文档齐全、流水线 docker.build 引用 |
-| F-B5 **桥头堡继承与调用链** | 桥头堡/调用本库/cnb-kit/depends_on | 新仓库 depends_on 本库 → 选定调用档位（引用 / node 直调引擎 / cnb-kit CLI）→ .cnb.yml 引基础镜像或 docker.build → PR 复用本库 verify 门禁 | package.json+bin/cnb-kit.mjs+调用链文档 | cnb-kit 三命令 exit 0、capability 文档齐全、TRG-BRIDGEHEAD+F-B5 收录 |
 | F-B4 **本地云端构建分流** | 本地构建/自托管/runner/接入构建机 | 自托管节点接入+打标签→ runner.namespace: group + runner.tags 分流 → 轻量走默认云端、高负载/架构强依赖走自托管，均用基础镜像 | 分流文档+runner 模板 | capability 文档齐全、templates 含分流注释、verify exit 0 |
+| F-B5 **桥头堡继承与调用链** | 桥头堡/调用本库/cnb-kit/depends_on | 新仓库 depends_on 本库 → 选定调用档位（引用 / node 直调引擎 / cnb-kit CLI）→ .cnb.yml 引基础镜像或 docker.build → PR 复用本库 verify 门禁 | package.json+bin/cnb-kit.mjs+调用链文档 | cnb-kit 三命令 exit 0、capability 文档齐全、TRG-BRIDGEHEAD+F-B5 收录 |
 
 ### B. 任务全周期
 | 功能 | 触发词 | 怎么做（摘要） | 产物 | 验证（通过标准） |
