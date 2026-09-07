@@ -1,6 +1,6 @@
 {
-  "version": "0.3.0",
-  "updated": "2025-09-07",
+  "version": "0.5.0",
+  "updated": "2025-09-08",
   "purpose": "条件触发规则库：任意输入文本（需求/变更/报错）与 keywords 匹配命中 → 按 action 执行 → 按 verify 验收。消费方：scripts/trigger-match.mjs（引擎）、.cnb.yml（流水线 smoke）、任何协作会话。",
   "evaluation": "为真才算触发成功：命中规则 + 执行 action + 验收通过（verify 的 pass 条件达成且有证据）。只命中不验收 = 无效触发。",
   "rules": [
@@ -37,6 +37,39 @@
         "evidence": [
           "verify 输出",
           "流水线页面"
+        ]
+      }
+    },
+    {
+      "id": "TRG-BASE-IMAGE",
+      "name": "使用基础镜像起步",
+      "priority": "P2",
+      "keywords": [
+        "基础镜像",
+        "不空仓",
+        "秒级构建",
+        "快速启动",
+        "可迭代镜像",
+        "base-node"
+      ],
+      "action": {
+        "scenario": "new-repo",
+        "guide": "image/README.md",
+        "artifact": [
+          "image/Dockerfile（复制到新仓库）",
+          ".cnb.yml docker.build 引用"
+        ]
+      },
+      "verify": {
+        "type": "script+manual",
+        "check": "Dockerfile 存在 + templates/.cnb.yml docker.build 引用",
+        "pass": [
+          "scripts/verify.mjs exit 0",
+          "docker.build 配置存在"
+        ],
+        "evidence": [
+          "verify 输出",
+          "templates/.cnb.yml 内容"
         ]
       }
     },
@@ -366,6 +399,45 @@
         ],
         "evidence": [
           "verify 输出"
+        ]
+      }
+    },
+    {
+      "id": "TRG-SELF-RUNNER",
+      "name": "本地云端构建分流 / 自托管 Runner",
+      "priority": "P2",
+      "keywords": [
+        "本地构建",
+        "云端构建",
+        "构建分流",
+        "本地跑",
+        "自托管",
+        "自定义构建机",
+        "runner",
+        "自建节点",
+        "本地节点",
+        "不在云端构建",
+        "ARM 构建",
+        "接入构建机"
+      ],
+      "action": {
+        "scenario": "cross-repo",
+        "guide": "docs/capabilities/local-cloud-build-split.md",
+        "artifact": [
+          "runner 分流配置（namespace: group + tags）",
+          "自托管节点接入并打标签"
+        ]
+      },
+      "verify": {
+        "type": "script+manual",
+        "check": "templates/.cnb.yml 含 runner 分流注释 + capability 文档齐全",
+        "pass": [
+          "scripts/verify.mjs exit 0",
+          "分流配置模板存在"
+        ],
+        "evidence": [
+          "verify 输出",
+          "templates/.cnb.yml 注释"
         ]
       }
     },

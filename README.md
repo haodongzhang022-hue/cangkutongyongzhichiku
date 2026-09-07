@@ -5,14 +5,16 @@
 
 本仓库只做三件事：
 
-1. **沉淀**：把「每个仓库都需要、但每次都要重造」的通用能力固化成 规范 + 模板 + 流水线；
+1. **沉淀**：把「每个仓库都需要、但每次都要重造」的通用能力固化成 规范 + 模板 + 流水线 + 基础镜像；
 2. **迭代**：持续增强这些能力（新增代替修改，绝不破坏既有用法）；
-3. **继承**：给新建仓库提供一键继承的起点（模板 + .cnb.yml + 初始化指引）。
+3. **继承**：给新建仓库提供一键继承的起点（模板 + .cnb.yml + Dockerfile + 初始化指引）。
 
 ## 核心能力地图
 
 | 能力 | 说明 | 文档 |
 |---|---|---|
+| **可迭代基础镜像** | 预装 Node 20 + pnpm + git/curl/jq 的基础镜像，新仓库不从空仓起步，构建从秒级开始 | image/README.md |
+| **本地↔云端构建分流** | 轻量校验落在本地自托管节点（自建 Runner），高负载/架构强依赖走云端；均以基础镜像为基线 | docs/capabilities/local-cloud-build-split.md |
 | 自动触发评审机制 | 变更自动进入评审流水线，评审结论/门禁状态自动灌入，放行或打回闭环 | docs/capabilities/review-mechanism.md |
 | 批量构建与测试 | 构建任务优先批量汇总 → 一次性构建+测试（共享缓存/单次依赖）→ 每个测试完成后单独关闭 | docs/capabilities/batch-build-test.md |
 | 秘书团 | 多秘书折叠层协作：目标登记、主动汇报、人类 inbox 拍板、指令卡投递 | docs/capabilities/secretary-team.md |
@@ -25,13 +27,15 @@
 
 ## 快速开始：新建仓库如何继承本库能力
 
-**方式 A（推荐）——模板继承**：复制 `templates/` 与 `.cnb/ISSUE_TEMPLATE/` 到新仓库（README 模板 / .cnb.yml 模板 / Issue 模板），按模板注释补全；需要细化机制的仓库再引用对应 `docs/capabilities/*.md` 与情景手册 `docs/best-practices/README.md`。
+**方式 A（推荐）——模板继承**：复制 `templates/` 与 `.cnb/ISSUE_TEMPLATE/` 到新仓库（README 模板 / .cnb.yml 模板 / Issue 模板），按模板注释补全；`.cnb.yml` 中的 `docker.build` 指向 `image/Dockerfile`（需先从本仓库复制基础 Dockerfile）；需要细化机制的仓库再引用对应 `docs/capabilities/*.md` 与情景手册 `docs/best-practices/README.md`。
 
 **方式 B——云端快速继承**（新仓库在 cnb.cool 已建立时）：在云原生开发中执行 `cnb-init-from` 迁移已有仓库，或直接以本库 `templates/.cnb.yml` 为骨架新建 .cnb.yml 与 README。
 
 **方式 C——裸库/分支迁移**：本地空仓 `git clone --bare` / `git remote add` 把现有仓库 push 到新地址后，同样套用 templates/ 补齐通用能力层。
 
-三条路都导向同一个结果：新仓库天生具备 评审机制 / 批量构建测试 / 协作规范引用，起步即达标。
+三条路都导向同一个结果：新仓库天生具备 基础镜像 / 评审机制 / 批量构建测试 / 协作规范引用，起步即达标。
+
+> **不空仓起步**：从本库 `image/` 目录复制 `Dockerfile` 到新仓库（或引用制品库 `base-node` 镜像），`.cnb.yml` 构建环境不再裸用 `node:20`，首次 docker.build 自动缓存，之后秒级启动——不再每次从零 npm install。
 
 **遇到事情先跑条件触发引擎**（本库的功能索引与触发机制）：
 
@@ -48,28 +52,31 @@ node scripts/verify.mjs
 ```
 cangkutongyongzhichiku/
 ├── README.md                 # 本文件：定位 + 能力地图 + 快速开始
-├── .cnb.yml                  # 声明式流水线（Pipeline/Stage/Job 三层：批量校验 + 汇总）
+├── .cnb.yml                  # 声明式流水线（构建镜像 + 批量校验 + 评审门禁）
 ├── .cnb/                      # CNB 仓库级约定配置
 │   └── ISSUE_TEMPLATE/          # Issue 模板（官方约定目录）
+├── image/                     # ★ 可迭代基础镜像（新仓库起步即用的基线环境）
+│   ├── Dockerfile             #   Dockerfile（Node 20 + pnpm + git/curl/jq）
+│   └── README.md              #   使用文档（docker.build / 制品库引用）
 ├── CHANGELOG.md              # 版本留痕（新增代替修改）
 ├── .gitignore
 ├── docs/
 │   ├── README.md             # 文档索引
 │   ├── function-index.md     # ★ 功能索引页（以功能索引，含触发词/验证）
-│   ├── capabilities/         # 能力规范（评审/批量构建测试/秘书团/跨仓库协作）
+│   ├── capabilities/         # 能力规范（评审/批量构建测试/秘书团/跨仓库协作/本地云端分流）
 │   ├── best-practices/       # 情景化最佳实践：README 索引 + scenarios/ 情景 + showcase 参考
 │   │   └── scenarios/        # 情景文档（遇到同类事情照做）
 │   ├── iteration/            # 迭代模型
 │   └── gates/                # 通用门禁组
 ├── registry/                 # ★ 机器可读事实源（条件触发数据库）
 │   ├── function-index.json   #   功能索引（功能/触发词/位置/验证）
-│   └── triggers.json         #   条件触发规则库（12 条规则含 generic 兜底）
+│   └── triggers.json         #   条件触发规则库（14 条规则含 generic 兜底）
 ├── templates/                # 可复用模板（新仓库一键继承）
 │   ├── README.template.md
 │   ├── .cnb.yml
 │   └── ISSUE_TEMPLATE.md
 └── scripts/                  # 辅助脚本（校验 / 行为验收 / 触发引擎 / 批量汇总）
-    ├── validate.mjs          # 结构校验（35 项）
+    ├── validate.mjs          # 结构校验（38 项）
     ├── verify.mjs            # ★ 行为验收（做了≠通过：断言+证据）
     ├── trigger-match.mjs     # ★ 条件触发引擎
     └── batch-test-summary.ps1

@@ -83,6 +83,56 @@ await check('批量汇总脚本: 行为要点静态断言', async () => {
   return { ok: missing.length === 0, evidence: missing.length ? '缺: ' + missing.join(',') : '要点齐全（动态实测见 close-marks/ 产物）' };
 });
 
+// 8) 基础镜像 Dockerfile 行为断言：预装 pnpm 且基于 Node
+await check('基础镜像: Dockerfile 预装 pnpm + Node', async () => {
+  const d = await src('image/Dockerfile');
+  const need = ['FROM node:', 'pnpm', 'apt-get install'];
+  const missing = need.filter(k => !d.includes(k));
+  return { ok: missing.length === 0, evidence: missing.length ? '缺: ' + missing.join(',') : 'Dockerfile 预装工具链齐全' };
+});
+// 9) 基础镜像文档断言：提供两种使用方式（docker.build / 制品库引用）
+await check('基础镜像文档: image/README.md 使用说明', async () => {
+  const d = await src('image/README.md');
+  const need = ['base-node', 'docker.build', 'docker.cnb.cool', 'docker push'];
+  const missing = need.filter(k => !d.includes(k));
+  return { ok: missing.length === 0, evidence: missing.length ? '缺: ' + missing.join(',') : '文档覆盖两种使用方式' };
+});
+// 10) 流水线包含镜像构建任务（build-base-image + docker push）
+await check('流水线: 基础镜像构建任务存在', async () => {
+  const t = await src('.cnb.yml');
+  const need = ['build-base-image', 'docker push', 'CNB_REPO_SLUG_LOWERCASE'];
+  const missing = need.filter(k => !t.includes(k));
+  return { ok: missing.length === 0, evidence: missing.length ? '缺: ' + missing.join(',') : '镜像构建 pipeline 已配置' };
+});
+
+// 11) L1 本地↔云端分流 capability 文档行为要点：覆盖 runner 分流 + 自托管接入
+await check('本地云端分流: capability 文档要点齐全', async () => {
+  const d = await src('docs/capabilities/local-cloud-build-split.md');
+  const need = ['runner.namespace', 'runner.tags', 'namespace: group', 'self-hosted', 'docker.build', 'copy-on-write'];
+  const missing = need.filter(k => !d.includes(k));
+  return { ok: missing.length === 0, evidence: missing.length ? '缺: ' + missing.join(',') : '分流文档要点齐全' };
+});
+// 12) L1 分流模板断言：templates/.cnb.yml 含 runner 分流注释指引
+await check('本地云端分流: templates 含 runner 分流注释', async () => {
+  const t = await src('templates/.cnb.yml');
+  const need = ['local-cloud-build-split', 'runner:', 'namespace: group', 'tags: [linux, arm64]'];
+  const missing = need.filter(k => !t.includes(k));
+  return { ok: missing.length === 0, evidence: missing.length ? '缺: ' + missing.join(',') : '分流配置注释已内嵌' };
+});
+// 13) L1 规则库断言：已注册 TRG-SELF-RUNNER 规则
+await check('本地云端分流: triggers 含 TRG-SELF-RUNNER', async () => {
+  const db = JSON.parse(await src('registry/triggers.json'));
+  const hit = (db.rules || []).find(r => r.id === 'TRG-SELF-RUNNER');
+  return { ok: !!hit, evidence: hit ? '规则已注册 keywords=' + hit.keywords.length : '未找到 TRG-SELF-RUNNER' };
+});
+// 14) L1 功能索引断言：已收录 F-B4
+await check('本地云端分流: 功能索引含 F-B4', async () => {
+  const db = JSON.parse(await src('registry/function-index.json'));
+  const funcs = (db.categories || []).flatMap(c => c.functions || []);
+  const hit = funcs.find(f => f.id === 'F-B4');
+  return { ok: !!hit, evidence: hit ? 'F-B4 已收录, triggers=' + hit.triggers.length : '未找到 F-B4' };
+});
+
 console.log('=== 功能级验收报告（行为断言，非存在性检查） ===');
 for (const r of results) console.log(`[${r.ok ? 'PASS' : 'FAIL'}] ${r.name} — ${r.evidence}`);
 const failed = results.filter(r => !r.ok).length;

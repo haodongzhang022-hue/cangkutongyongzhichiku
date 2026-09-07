@@ -7,6 +7,13 @@
 | batch-build-test.md | 批量汇总构建与测试：等待窗口、一次性构建、汇总报告、每测试后单独关闭 |
 | secretary-team.md | 秘书团：折叠层、主动汇报、人类 inbox、指令卡、互斥锁 |
 | cross-repo-collab.md | 跨仓库协作开启规范：登记、授权、接力卡跨界、门禁互通 |
+| local-cloud-build-split.md | 本地↔云端构建分流：runner.namespace+tags 调度、自托管接入、与基础镜像配合 |
+
+## 基建资产
+| 路径 | 内容 |
+|---|---|
+| image/Dockerfile | ★ 可迭代基础镜像（Node 20 + pnpm + git/curl/jq），新仓库起步即用 |
+| image/README.md | 基础镜像使用文档（docker.build / 制品库引用两种方式） |
 
 ## 参考与治理
 | 文档 | 内容 |
@@ -22,11 +29,11 @@
 | 路径 | 用途 |
 |---|---|
 | templates/README.template.md | 新仓库 README 模板（声明头 + 定位 + 能力清单） |
-| templates/.cnb.yml | 新仓库通用流水线模板（批量构建+测试） |
+| templates/.cnb.yml | 新仓库通用流水线模板（基础镜像 + 批量构建测试） |
 | templates/ISSUE_TEMPLATE.md | Issue 声明头模板（module/version/type/target/depends_on） |
 | .cnb/ISSUE_TEMPLATE/1-general.md | CNB 官方约定目录的 Issue 模板（Markdown 格式） |
 | registry/function-index.json | ★ 功能索引数据库（机器可读事实源：功能/触发词/位置/验证） |
-| registry/triggers.json | ★ 条件触发规则库（12 条规则：keywords → action → verify） |
+| registry/triggers.json | ★ 条件触发规则库（规则：keywords → action → verify） |
 | scripts/trigger-match.mjs | ★ 条件触发引擎：任意输入 → 命中规则/兜底 |
 | scripts/verify.mjs | ★ 行为验收器：断言+证据，做了≠通过 |
 | scripts/validate.mjs | 本仓库骨架批量校验（依赖零安装） |

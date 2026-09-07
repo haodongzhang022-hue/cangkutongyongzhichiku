@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0",
+  "version": "0.5.0",
   "updated": "2025-09-07",
   "purpose": "按功能索引本库全部能力：触发 → 执行 → 验证。机器可读事实源；人类可读视图 = docs/function-index.md；触发规则 = registry/triggers.json。",
   "note": "通过标准：验证字段的 pass 条件真实达成并留证据，不是做了就算通过。证据字段缺失 = 未验证 = 视为失败。",
@@ -82,6 +82,97 @@
             "evidence": [
               "README 勾选状态",
               "对应文件存在"
+            ]
+          }
+        },
+        {
+          "id": "F-B3",
+          "name": "可迭代基础镜像",
+          "description": "从通用 Dockerfile（Node 20 + pnpm + git/curl/jq）起步，不空仓构建，新仓库 .cnb.yml 通过 docker.build 或制品库引用即可秒级启动",
+          "triggers": [
+            "基础镜像",
+            "不空仓",
+            "秒级构建",
+            "快速构建",
+            "可迭代镜像"
+          ],
+          "rule_ref": "TRG-NEW-REPO",
+          "scenario_ref": "new-repo",
+          "locations": {
+            "files": [
+              "image/Dockerfile",
+              "image/README.md",
+              "templates/.cnb.yml"
+            ],
+            "web": [
+              "https://cnb.cool/dongdongxiaozu/cangkutongyongzhichiku （image/ 目录）"
+            ]
+          },
+          "actions": [
+            "复制 image/Dockerfile 到新仓库",
+            ".cnb.yml 配置 docker.build 指向 Dockerfile（或引用制品库镜像）",
+            "首次流水线自动构建缓存，后续秒级启动"
+          ],
+          "verify": {
+            "type": "script+manual",
+            "checks": [
+              "image/Dockerfile 存在且预装 pnpm",
+              "image/README.md 覆盖使用方式",
+              ".cnb.yml / templates/.cnb.yml 配置 docker.build"
+            ],
+            "pass": "Dockerfile 校验通过且 templates/.cnb.yml 引用基础镜像",
+            "evidence": [
+              "verify 输出",
+              "流水线构建记录"
+            ]
+          }
+        },
+        {
+          "id": "F-B4",
+          "name": "本地云端构建分流 / 自托管 Runner 接入",
+          "description": "轻量可跑部分落在本地自托管节点（不计核时/即时响应），高负载与架构强依赖走云端或自托管大核；用 runner.namespace+tags 分流，均以 L0 基础镜像为基线，不重复从空仓构建",
+          "triggers": [
+            "本地构建",
+            "云端构建",
+            "构建分流",
+            "自托管",
+            "自定义构建机",
+            "runner",
+            "自建节点",
+            "本地节点",
+            "接入构建机",
+            "ARM 构建"
+          ],
+          "rule_ref": "TRG-SELF-RUNNER",
+          "scenario_ref": "cross-repo",
+          "locations": {
+            "files": [
+              "docs/capabilities/local-cloud-build-split.md",
+              "templates/.cnb.yml"
+            ],
+            "web": [
+              "https://cnb.cool/dongdongxiaozu/cangkutongyongzhichiku （docs/capabilities/）"
+            ]
+          },
+          "actions": [
+            "接入根组织自托管节点并打语义化标签（linux/mac/windows + arch + 工具链）",
+            "配置 runner.namespace: group + runner.tags（必须成对）",
+            "轻量校验走默认云端，高负载/架构强依赖单独 pipeline 分流",
+            "Linux+Docker 节点同样用 image/Dockerfile 保持与 L0 基线一致",
+            "限制 allowUseThisRunner.groups/projects 防止资源滥用"
+          ],
+          "verify": {
+            "type": "script+manual",
+            "checks": [
+              "templates/.cnb.yml 含 runner 分流注释",
+              "docs/capabilities/local-cloud-build-split.md 存在且覆盖接入要点",
+              "分流 job 真实跑绿（云端 + 自托管两条路径）"
+            ],
+            "pass": "capability 文档齐全 + 分流模板存在 + verify exit 0",
+            "evidence": [
+              "verify 输出",
+              "templates/.cnb.yml 注释",
+              "自托管节点流水线记录"
             ]
           }
         }
