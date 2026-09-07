@@ -9,10 +9,7 @@
     "node": ">=18"
   },
   "bin": {
-    "cnb-kit": "bin/cnb-kit.mjs",
-    "cnb-trigger": "bin/cnb-kit.mjs",
-    "cnb-validate": "bin/cnb-kit.mjs",
-    "cnb-verify": "bin/cnb-kit.mjs"
+    "cnb-kit": "bin/cnb-kit.mjs"
   },
   "exports": {
     ".": "./scripts/trigger-match.mjs",

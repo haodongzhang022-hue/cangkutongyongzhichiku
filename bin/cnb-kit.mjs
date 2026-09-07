@@ -34,7 +34,7 @@ const [, , cmd, ...forward] = process.argv;
 if (['help', '-h', '--help'].includes(cmd)) { console.log(HELP); process.exit(0); }
 
 const script = CMD2SCRIPT[cmd];
-if (!script) { console.log(HELP); process.exit(0); }
+if (!script) { console.error('[cnb-kit] 未识别的子命令: ' + (cmd || '(空)')); console.log(HELP); process.exit(1); }
 
 // 转发到对应引擎脚本（保持退出码，供流水线做门禁）
 const proc = spawn('node', [join(ROOT, 'scripts', script), ...forward], { stdio: 'inherit' });

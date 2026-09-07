@@ -147,7 +147,8 @@ await check('桥头堡调用链: cnb-kit CLI 三子命令 exit 0', async () => {
   const run = (args) => spawnSync('node', [cli, ...args], { encoding: 'utf8' });
   const v = run(['validate']);
   const okTrig = run(['trigger', '--text', '初始化一个仓库']).status === 0;
-  return { ok: v.status === 0 && okTrig, evidence: 'validate exit=' + v.status + ' trigger(new-repo)=' + (okTrig?'0':'1') + (v.stdout.match(/RESULT=\S+/) || [''])[0] };
+  const okVer = run(['verify']).status === 0;
+  return { ok: v.status === 0 && okTrig && okVer, evidence: 'validate exit=' + v.status + ' trigger(new-repo)=' + (okTrig?'0':'1') + ' verify(recursive)=' + (okVer?'0':'1') + (v.stdout.match(/RESULT=\S+/) || [''])[0] };
 });
 // 17) L2 规则库断言：已注册 TRG-BRIDGEHEAD
 await check('桥头堡调用链: triggers 含 TRG-BRIDGEHEAD', async () => {
