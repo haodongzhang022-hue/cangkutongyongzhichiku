@@ -135,7 +135,7 @@ await check('本地云端分流: 功能索引含 F-B4', async () => {
 
 // 15) L2 增量变更感知：基建脚本齐全（外壳 + node 内核 + 配置示例 + 模板）
 await check('增量变更感知: 基建脚本齐全', async () => {
-  const needFiles = ['scripts/change-aware-test.sh', 'scripts/ca-plan.mjs', 'scripts/ca-test.conf.example', 'templates/change-aware-test/change-aware-test.sh'];
+  const needFiles = ['scripts/change-aware-test.sh', 'scripts/ca-plan.mjs', 'scripts/ca-plan.py', 'scripts/ca-test.conf.example', 'templates/change-aware-test/ca-plan.py'];
   const ok = (await Promise.all(needFiles.map(f => src(f).then(()=>true).catch(()=>false)))).every(Boolean);
   return { ok, evidence: ok ? 'change-aware 基建 4 件套齐全' : '缺文件之一: ' + needFiles.join(',') };
 });

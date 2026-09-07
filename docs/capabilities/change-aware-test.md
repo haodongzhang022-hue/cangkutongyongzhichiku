@@ -12,7 +12,7 @@
 
 ## 2. 通用性（复制即用）
 
-一套 `scripts/change-aware-test.sh`（外壳）+ `scripts/ca-plan.mjs`（node 依赖解析内核）即可工作，**不人肉维护"源码→测试"硬编码映射表**：
+一套 `scripts/change-aware-test.sh`（外壳）+ `scripts/ca-plan.mjs`（node 内核）/ `scripts/ca-plan.py`（python 内核）即可工作，外壳自动按镜像选内核，**不人肉维护"源码→测试"硬编码映射表**：
 
 - 自动识别测试文件（`test_*.py` / `_test.py` / `*.test.js` / `*.spec.js` / `test_*.sh` 等）；
 - 内核做多语言静态依赖解析：**python `import` 与 node `import`/`require` 均可**；
@@ -52,7 +52,7 @@ bash scripts/change-aware-test.sh --config=ca-test.conf  # 用仓库配置
 
 ## 5. 继承方式（新仓库怎么用）
 
-1. 复制 `scripts/change-aware-test.sh` 与 `scripts/ca-plan.mjs` 到目标仓库 `scripts/`；
+1. 复制 `scripts/change-aware-test.sh` 与 `scripts/ca-plan.mjs`（node 仓库）/ `scripts/ca-plan.py`（python 仓库）到目标仓库 `scripts/`（可都复制，外壳自动选）；
 2. 在 `.cnb.yml` 的测试 stage 用 `bash scripts/change-aware-test.sh`，并挂 `cache:` 卷 + `CA_CACHE_DIR`；
 3. 语言是 python / node 均可直接跑；bash 脚本测试等无 import 场景按需写 `ca-test.conf` + `CA_MAP_FILE`；
 4. 首次跑会全量（建立缓存基线），之后源码/测试不变时命中缓存不再重复全跑。

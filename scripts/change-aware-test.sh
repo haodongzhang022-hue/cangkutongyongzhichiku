@@ -17,7 +17,7 @@
 #   bash scripts/change-aware-test.sh --purge-cache# 清空结果缓存
 #   bash scripts/change-aware-test.sh --config=ca-test.conf  # 用仓库外部配置
 #
-# 配套：同目录 ca-plan.mjs 为依赖解析内核（node 实现，语言无关）。
+# 配套：同目录 ca-plan.mjs / ca-plan.py 为双内核依赖解析（node / python，外壳自动按镜像选择，跨语言通用）。
 #
 # 外部配置键（ca-test.conf 或环境变量，均带 CA_ 前缀）：
 #   CA_SRC_GLOB     源码根/glob （默认 src/ lib/ packages/ core/ engine/ app/）
@@ -89,11 +89,23 @@ MODE_LABEL="变更感知"
 if [ "$FORCE_ALL" = "true" ]; then MODE_LABEL="强制全量"; fi
 echo "==== [ca-test] $MODE_LABEL 模式（基线: ${BASE_SHA:-<全部>}） ===="
 
-# ---------- 依赖解析内核是否同目录可用 ----------
-PLANNER="$ME_DIR/ca-plan.mjs"
-if [ ! -f "$PLANNER" ] && [ -f "$REPO_ROOT/scripts/ca-plan.mjs" ]; then PLANNER="$REPO_ROOT/scripts/ca-plan.mjs"; fi
-if [ ! -f "$PLANNER" ]; then
-  echo "!! 未找到 ca-plan.mjs（需与脚本同目录或 scripts/ 下）。中止。" >&2; exit 2
+# ---------- 依赖解析内核自动选择（node ca-plan.mjs / python ca-plan.py 双内核）----------
+# 按镜像可用解释器自动选择：node 生态用 .mjs 内核，python 生态用 .py 内核。
+# 可用 CA_KERNEL=node|python 强制指定。
+KERNEL_CMD=""; PLANNER=""
+pick_kernel() {
+  local forced="${CA_KERNEL:-}"
+  if { [ "$forced" = "node" ] || [ -z "$forced" ]; } && command -v node >/dev/null 2>&1 && [ -f "$ME_DIR/ca-plan.mjs" ]; then
+    KERNEL_CMD="node"; PLANNER="$ME_DIR/ca-plan.mjs"; return 0
+  fi
+  if { [ "$forced" = "python" ] || [ -z "$forced" ]; } && command -v python3 >/dev/null 2>&1 && [ -f "$ME_DIR/ca-plan.py" ]; then
+    KERNEL_CMD="python3"; PLANNER="$ME_DIR/ca-plan.py"; return 0
+  fi
+  return 1
+}
+if ! pick_kernel; then
+  echo "!! 未找到可用内核（需同目录 scripts/ 有 ca-plan.mjs(node) 或 ca-plan.py(python3)，且镜像装有 node/python3 之一）。中止。" >&2
+  exit 2
 fi
 
 # ---------- 调用内核生成执行计划 ----------
@@ -107,12 +119,12 @@ PLAN_ARGS=""
 [ -n "$SKIP_EXTRA" ] && PLAN_ARGS="$PLAN_ARGS --skip=$SKIP_EXTRA"
 [ -n "$CACHE_DIR" ] && PLAN_ARGS="$PLAN_ARGS --cachedir=$CACHE_DIR"
 
-PLAN_JSON="$("$NODE_CMD" "$PLANNER" $PLAN_ARGS 2>/tmp/ca-plan.log)"
+PLAN_JSON="$("$KERNEL_CMD" "$PLANNER" $PLAN_ARGS 2>/tmp/ca-plan.log)"
 PLAN_EXIT=$?
 cat /tmp/ca-plan.log >&2 || true
 
 if [ "$PLAN_EXIT" != "0" ]; then
-  echo "!! ca-plan.mjs 出错（exit $PLAN_EXIT），中止。" >&2
+  echo "!! $PLANNER 出错（exit $PLAN_EXIT），中止。" >&2
   exit "$PLAN_EXIT"
 fi
 if [ "$PLAN_JSON" = "[]" ]; then
@@ -122,9 +134,13 @@ fi
 
 # 把 JSON 计划落盘供执行与回写阶段使用
 printf '%s' "$PLAN_JSON" > .ca-plan.json
-RUN_FILES=$(printf '%s' "$PLAN_JSON" | "$NODE_CMD" -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const p=JSON.parse(d);process.stdout.write(p.filter(x=>x[1]==='run').map(x=>x[0]).join('\\n'))})")
+# 从计划中取 "run" 文件（公交攒批执行列表）；按内核语言解析
+if [ "$KERNEL_CMD" = "node" ]; then
+  RUN_FILES=$(node -e 'const p=JSON.parse(require("fs").readFileSync(".ca-plan.json","utf8"));process.stdout.write(p.filter(x=>x[1]==="run").map(x=>x[0]).join("\n"))')
+else
+  RUN_FILES=$(python3 -c 'import json;p=json.load(open(".ca-plan.json"));print("\n".join(x[0] for x in p if x[1]=="run"))')
+fi
 [ -f .ca-plan.json ] && rm -f .ca-plan.json
-
 if [ -z "$RUN_FILES" ]; then
   echo "== 命中缓存：本批无需要实跑的测试，沿用上次全部 PASS。=="
   exit 0
@@ -158,7 +174,7 @@ done
 
 # ---------- 回写缓存（记录 PASS 指纹，供下次无变动跳过） ----------
 if [ "$FAILED" = "0" ] && [ -n "$PASSED" ]; then
-  "$NODE_CMD" "$PLANNER" --writecache --cachedir="$CACHE_DIR" --files="$PASSED" >/dev/null 2>&1 \
+  "$KERNEL_CMD" "$PLANNER" --writecache --cachedir="$CACHE_DIR" --files="$PASSED" >/dev/null 2>&1 \
     || echo "  ! 缓存回写失败（不影响结果）"
 fi
 

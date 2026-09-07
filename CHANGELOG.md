@@ -6,7 +6,7 @@
 ## [v0.6.0] · 2025-09-08 · 通用变更感知测试（增量防全量 · L1 基建）
 
 - 新增能力规范 `docs/capabilities/change-aware-test.md`：**任何仓库都不再“无变动就重复全量测试”**——指纹缓存沿用上次结果 + 自动依赖推断只跑受影响测试 + 公交攒批一批一次跑，并给出去语言化接入示例；
-- 新增 `scripts/change-aware-test.sh`（外壳）+ `scripts/ca-plan.mjs`（node 依赖解析内核）：**仓库/语言无关、复制即用**——自动识别测试文件（python import 与 node import/require 均可静态解析），源码变更只跑“引用它”的那批；基建/CI/工程配置（scripts/、.cnb.yml、.gitignore、锁文件、Makefile）变更不误触发全量；纯文档跳过；未知业务源码仍保守全量兜底；
+- 新增 `scripts/change-aware-test.sh`（外壳）+ `scripts/ca-plan.mjs`（node 内核）+ `scripts/ca-plan.py`（python 内核）：**仓库/语言无关、复制即用**——外壳自动按 CI 镜像选内核（node 生态用 .mjs，python 生态用 .py）；自动识别测试文件（python import 与 node import/require 均可静态解析），源码变更只跑“引用它”的那批；基建/CI/工程配置（scripts/、.cnb.yml、.gitignore、锁文件、Makefile）变更不误触发全量；纯文档跳过；未知业务源码仍保守全量兜底；
 - 新增 `scripts/ca-test.conf.example` 与 `templates/change-aware-test/`：提供仓库级配置模板（源码根/测试 glob/静态映射/缓存目录/解释器），供新仓库一键复制继承；
 - `templates/.cnb.yml` 接入示例：PR 用 change-aware-test.sh + `cache:` 卷 + `CA_CACHE_DIR` 跨流水线复用，消除同代码重复全跑；
 - `registry/triggers.json` 新增 TRG-CHANGE-AWARE 规则（关键词：增量测试/变更感知/防全量/无变动测试/公交攒批等），规则总数 14 → 15；
