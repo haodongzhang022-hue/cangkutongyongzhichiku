@@ -1,0 +1,19 @@
+# 环境与密钥
+.env
+.env.*
+!.env.example
+credentials/
+tokens/
+*.token
+*.secret
+
+# 依赖与产物
+node_modules/
+dist/
+build/
+coverage/
+*.log
+
+# 系统
+.DS_Store
+Thumbs.db

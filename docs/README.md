@@ -1,0 +1,25 @@
+# 文档索引
+
+## 能力规范（capabilities/）
+| 文档 | 内容 |
+|---|---|
+| review-mechanism.md | 自动触发评审机制：触发条件、评审流、门禁状态、超时升级、闭环 |
+| batch-build-test.md | 批量汇总构建与测试：等待窗口、一次性构建、汇总报告、每测试后单独关闭 |
+| secretary-team.md | 秘书团：折叠层、主动汇报、人类 inbox、指令卡、互斥锁 |
+| cross-repo-collab.md | 跨仓库协作开启规范：登记、授权、接力卡跨界、门禁互通 |
+
+## 参考与治理
+| 文档 | 内容 |
+|---|---|
+| best-practices/cnb-showcase.md | CNB showcase 最佳实践摘录 → 本地落地映射（带真实链接） |
+| iteration/iteration-model.md | 迭代模型：L0–L4 分层、新增代替修改、smoke-test 门禁 |
+| gates/gates.md | 通用门禁组：门禁清单、状态机、灌入方式 |
+
+## 模板与脚本
+| 路径 | 用途 |
+|---|---|
+| templates/README.template.md | 新仓库 README 模板（声明头 + 定位 + 能力清单） |
+| templates/.cnb.yml | 新仓库通用流水线模板（批量构建+测试） |
+| templates/ISSUE_TEMPLATE.md | Issue 声明头模板（module/version/type/target/depends_on） |
+| scripts/validate.mjs | 本仓库骨架批量校验（依赖零安装） |
+| scripts/batch-test-summary.ps1 | 批量测试结果汇总 + 逐项关闭标记示例 |

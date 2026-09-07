@@ -1,0 +1,32 @@
+# 仓库通用能力库 · 声明式流水线
+# 演示「批量汇总、一次性构建与测试」：一次流水线跑完全部校验并输出汇总报告，
+# 而不是分散多次触发；每个测试通过后关闭对应条目由 docs/capabilities/batch-build-test.md 规范定义。
+# 语法骨架依据 CNB 官方文档（https://docs.cnb.cool/zh/llms.txt），不编造平台能力。
+name: common-capabilities-ci
+main:
+  push:
+    - docker:
+        image: node:20
+      volumes:
+        - /root/.npm:copy-on-write   # 声明式缓存：批内共享依赖缓存
+      stages:
+        - node -v
+        - node scripts/validate.mjs  # 批量校验所有骨架文件并输出汇总报告（一次跑完）
+      runner:
+        cpus: 2
+  # merge_request 事件可参照 CNB 文档追加（评审前置校验）：
+  # merge_request:
+  #   - docker:
+  #       image: node:20
+  #     stages:
+  #       - node scripts/validate.mjs
+  #     runner:
+  #       cpus: 2
+$:                                # 同文件声明云原生开发环境（branch-as-environment）
+  vscode:
+    - docker:
+        image: node:20
+      services: [vscode]
+      volumes:
+        - node_modules:copy-on-write
+      stages: []
