@@ -1,7 +1,6 @@
 # 仓库通用能力库 · 声明式流水线
 # 语法：CNB 官方 grammar（触发分支/事件 → Pipeline → Stage → Job，详见 https://docs.cnb.cool/zh/build/grammar.md）
-# 演示「批量汇总、一次性构建与测试」：一次流水线跑完全部校验并输出汇总报告；
-# 每个测试通过后关闭对应条目由 docs/capabilities/batch-build-test.md 规范定义。
+# 能力：批量汇总构建测试 + 评审前置门禁 + 条件触发引擎 smoke（规则库可消费性验收）
 main:
   push:
     - name: batch-validate
@@ -15,7 +14,9 @@ main:
         - name: batch-checks
           jobs:
             - name: validate-all
-              script: node scripts/validate.mjs   # 批量校验全部骨架 + 汇总报告（一次跑完）
+              script: node scripts/validate.mjs      # 结构校验全部骨架（35 项）
+            - name: trigger-smoke
+              script: node scripts/trigger-match.mjs --text "初始化一个仓库"   # 触发引擎 smoke：未命中 = 流水线失败（做了≠通过）
   pull_request:
     - name: batch-validate
       docker:
@@ -26,7 +27,9 @@ main:
         - name: batch-checks
           jobs:
             - name: validate-all
-              script: node scripts/validate.mjs   # PR 先过校验门禁，再进评审（见 scenarios/review.md）
+              script: node scripts/validate.mjs      # PR 先过结构门禁
+            - name: verify-behavior
+              script: node scripts/verify.mjs        # 再过行为验收（断言+证据），然后进评审
 $:                                # 同文件声明云原生开发环境（branch-as-environment）
   vscode:
     - docker:

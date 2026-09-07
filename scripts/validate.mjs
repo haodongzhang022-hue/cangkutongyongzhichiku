@@ -1,16 +1,18 @@
-// 本仓库骨架批量校验（零依赖，Node >= 18）
-// 用途：.cnb.yml 中批量汇总执行，一次跑完全部检查并输出汇总报告（batch 理念演示）
+// 本仓库骨架结构校验（零依赖，Node >= 18）——结构层面：文件存在 + 关键字段
+// CLI: node scripts/validate.mjs  ； 也可被 scripts/verify.mjs import 复用
 import { access, readFile } from 'node:fs/promises';
 import { constants } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 
 const REQUIRED = [
-  ['README.md', ['快速开始', '核心能力地图', '情景化最佳实践手册']],
-  ['.cnb.yml', ['main:', 'stages', 'pull_request']],
+  ['README.md', ['快速开始', '核心能力地图', '情景化最佳实践手册', '功能索引']],
+  ['.cnb.yml', ['main:', 'stages', 'pull_request', 'jobs']],
   ['.gitignore', []],
   ['.gitattributes', []],
   ['CHANGELOG.md', []],
   ['.cnb/ISSUE_TEMPLATE/1-general.md', ['module']],
-  ['docs/README.md', ['情景化']],
+  ['docs/README.md', ['情景化', '功能索引']],
+  ['docs/function-index.md', ['功能索引', '验证', '触发']],
   ['docs/gates/gates.md', ['状态机']],
   ['docs/capabilities/review-mechanism.md', ['触发']],
   ['docs/capabilities/batch-build-test.md', ['批量']],
@@ -32,36 +34,41 @@ const REQUIRED = [
   ['templates/README.template.md', ['module']],
   ['templates/.cnb.yml', []],
   ['templates/ISSUE_TEMPLATE.md', ['module']],
+  ['registry/function-index.json', ['functions', 'verify']],
+  ['registry/triggers.json', ['rules', 'verify']],
+  ['scripts/trigger-match.mjs', ['matchRules']],
+  ['scripts/verify.mjs', ['check']],
   ['scripts/validate.mjs', ['RESULT=']],
   ['scripts/batch-test-summary.ps1', []],
 ];
 
-const rows = [];
-let failed = 0;
-for (const [rel, keywords] of REQUIRED) {
-  let ok = true, reason = '';
-  try {
-    await access(rel, constants.R_OK);
-    if (keywords.length) {
-      const text = await readFile(rel, 'utf8');
-      const missing = keywords.filter(k => !text.includes(k));
-      if (missing.length) { ok = false; reason = '缺少关键词: ' + missing.join(', '); }
+export async function runValidate() {
+  const rows = [];
+  let failed = 0;
+  for (const [rel, keywords] of REQUIRED) {
+    let ok = true, reason = '';
+    try {
+      await access(rel, constants.R_OK);
+      if (keywords.length) {
+        const text = await readFile(rel, 'utf8');
+        const missing = keywords.filter(k => !text.includes(k));
+        if (missing.length) { ok = false; reason = '缺少关键词: ' + missing.join(', '); }
+      }
+    } catch {
+      ok = false; reason = '文件不存在';
     }
-  } catch {
-    ok = false; reason = '文件不存在';
+    if (!ok) failed++;
+    rows.push({ file: rel, status: ok ? 'passed' : 'failed', reason });
   }
-  if (!ok) failed++;
-  rows.push({ file: rel, status: ok ? 'passed' : 'failed', reason });
+  return { rows, total: rows.length, passed: rows.length - failed, failed };
 }
 
-console.log('=== 批量校验汇总报告 ===');
-for (const r of rows) console.log(`[${r.status.toUpperCase()}] ${r.file}${r.reason ? ' — ' + r.reason : ''}`);
-console.log(`汇总: 共 ${rows.length} 项, 通过 ${rows.length - failed}, 失败 ${failed}`);
-
-if (failed === 0) {
-  console.log('RESULT=ALL_PASSED');
-  process.exit(0);
-} else {
-  console.log('RESULT=HAS_FAILED');
-  process.exit(1);
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (isMain) {
+  const r = await runValidate();
+  console.log('=== 结构校验汇总报告 ===');
+  for (const row of r.rows) console.log(`[${row.status.toUpperCase()}] ${row.file}${row.reason ? ' — ' + row.reason : ''}`);
+  console.log(`汇总: 共 ${r.total} 项, 通过 ${r.passed}, 失败 ${r.failed}`);
+  if (r.failed === 0) { console.log('RESULT=ALL_PASSED'); process.exit(0); }
+  else { console.log('RESULT=HAS_FAILED'); process.exit(1); }
 }

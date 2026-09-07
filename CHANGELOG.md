@@ -1,3 +1,13 @@
+## [v0.3.0] · 2025-09-07 · 功能索引 + 条件触发 + 行为验收
+
+- 新增功能索引数据库 registry/function-index.json（17 个功能，按功能分类：触发词/做法/产物/验证/文件与网页位置）；
+- 新增条件触发规则库 registry/triggers.json（11 条规则：keywords → action.scenario → verify，含 TRG-GENERIC 兜底）；
+- 新增条件触发引擎 scripts/trigger-match.mjs：任意输入文本 → 命中规则（含行动指引与验收项），未命中必须走兜底（禁止无路由硬跑）；
+- 新增行为验收器 scripts/verify.mjs：**做了 ≠ 通过**——真实执行样例断言（触发引擎 4 样例/校验全绿/规则库与索引 schema/.cnb.yml 三层结构/Issue 模板字段/批汇总要点），每条带证据，任一 FAIL exit 1；
+- validate.mjs 重构为可复用模块（导出 runValidate），结构检查扩至 35 项；
+- .cnb.yml 流水线接入 trigger-smoke（push）与 verify-behavior（pull_request 行为验收门禁）；
+- 新增人类可读功能索引页 docs/function-index.md；README 增加功能索引行与「遇到事情先跑触发引擎」用法；docs 索引同步。
+
 # Changelog
 
 本仓库采用「新增代替修改」：升级优先新增，旧条目不删不改，全部留痕。

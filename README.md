@@ -19,6 +19,7 @@
 | 跨仓库协作开启规范 | 仓库登记、接力卡跨仓流转、限时限地限权授权、门禁互通 | docs/capabilities/cross-repo-collab.md |
 | CNB 最佳实践参考 | cnb.cool/examples/showcase 能力清单 → 本体系落地映射（带真实链接） | docs/best-practices/cnb-showcase.md |
 | 情景化最佳实践手册 | 遇到同类事情按情景直接执行（触发信号 → 步骤 → 产物），先查它 | docs/best-practices/README.md |
+| 功能索引与条件触发 | 以功能索引（含位置/网页/验证），条件触发引擎先命中再执行，行为级验收（做了≠通过） | docs/function-index.md |
 | 迭代模型 | 分层版本节奏（L0–L4）、新增代替修改、smoke-test 全绿门禁 | docs/iteration/iteration-model.md |
 | 通用门禁组 | 门禁定义与状态机（可被自动化坐标系消费） | docs/gates/gates.md |
 
@@ -32,6 +33,16 @@
 
 三条路都导向同一个结果：新仓库天生具备 评审机制 / 批量构建测试 / 协作规范引用，起步即达标。
 
+**遇到事情先跑条件触发引擎**（本库的功能索引与触发机制）：
+
+```
+node scripts/trigger-match.mjs --text "你的需求一句话"
+# → 命中规则（含行动指引 scenario + 验收项 verify）或 generic 兜底（禁止无路由硬跑）
+# 做完验收：
+node scripts/verify.mjs
+# → 行为断言 PASS 表（每项带证据）；exit 0 才算通过——做了不等于通过
+```
+
 ## 仓库结构
 
 ```
@@ -44,17 +55,23 @@ cangkutongyongzhichiku/
 ├── .gitignore
 ├── docs/
 │   ├── README.md             # 文档索引
+│   ├── function-index.md     # ★ 功能索引页（以功能索引，含触发词/验证）
 │   ├── capabilities/         # 能力规范（评审/批量构建测试/秘书团/跨仓库协作）
 │   ├── best-practices/       # 情景化最佳实践：README 索引 + scenarios/ 情景 + showcase 参考
 │   │   └── scenarios/        # 情景文档（遇到同类事情照做）
 │   ├── iteration/            # 迭代模型
 │   └── gates/                # 通用门禁组
+├── registry/                 # ★ 机器可读事实源（条件触发数据库）
+│   ├── function-index.json   #   功能索引（功能/触发词/位置/验证）
+│   └── triggers.json         #   条件触发规则库（11 条规则含 generic 兜底）
 ├── templates/                # 可复用模板（新仓库一键继承）
 │   ├── README.template.md
 │   ├── .cnb.yml
 │   └── ISSUE_TEMPLATE.md
-└── scripts/                  # 辅助脚本（校验 / 批量测试汇总）
-    ├── validate.mjs
+└── scripts/                  # 辅助脚本（校验 / 行为验收 / 触发引擎 / 批量汇总）
+    ├── validate.mjs          # 结构校验（35 项）
+    ├── verify.mjs            # ★ 行为验收（做了≠通过：断言+证据）
+    ├── trigger-match.mjs     # ★ 条件触发引擎
     └── batch-test-summary.ps1
 ```
 

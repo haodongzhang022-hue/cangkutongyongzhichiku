@@ -1,0 +1,91 @@
+// 功能级行为验收（零依赖 Node >= 18）——不是"文件存在就算过"，而是真实执行 + 断言 + 证据
+// 用法: node scripts/verify.mjs   → 输出每功能 PASS/FAIL（带证据），任一失败 exit 1
+import { readFile } from 'node:fs/promises';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { runValidate } from './validate.mjs';
+import { matchRules } from './trigger-match.mjs';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const src = (rel) => readFile(join(ROOT, rel), 'utf8');
+
+const results = [];
+async function check(name, fn) {
+  try {
+    const { ok, evidence } = await fn();
+    results.push({ name, ok, evidence: evidence ?? '' });
+  } catch (e) {
+    results.push({ name, ok: false, evidence: '异常: ' + e.message });
+  }
+}
+
+// 1) 触发引擎行为断言：真实样例输入必须命中预期规则
+await check('触发引擎: 新建仓库样例 → new-repo', async () => {
+  const r = await matchRules('帮我初始化一个新仓库，仓库尚未初始化');
+  const hit = r.matched.find(m => m.action?.scenario === 'new-repo');
+  return { ok: !!hit, evidence: hit ? '命中 ' + hit.id : '未命中, matched=' + r.matched.map(m => m.id).join(',') };
+});
+await check('触发引擎: 批量构建样例 → batch', async () => {
+  const r = await matchRules('有一批构建任务要汇总，一次性构建和测试，每个测试后关闭');
+  const hit = r.matched.find(m => m.action?.scenario === 'batch');
+  return { ok: !!hit, evidence: hit ? '命中 ' + hit.id : '未命中' };
+});
+await check('触发引擎: 评审样例 → review', async () => {
+  const r = await matchRules('PR 需要评审一下');
+  const hit = r.matched.find(m => m.action?.scenario === 'review');
+  return { ok: !!hit, evidence: hit ? '命中 ' + hit.id : '未命中' };
+});
+await check('触发引擎: 无命中 → generic 兜底', async () => {
+  const r = await matchRules('量子软糖的香蕉偏振观测');
+  const ok = r.matched.length === 0 && r.fallback && String(r.fallback.scenario).includes('generic');
+  return { ok, evidence: ok ? 'fallback=' + JSON.stringify(r.fallback?.scenario) : 'matched=' + r.matched.length };
+});
+
+// 2) 骨架结构校验全绿（复用 validate 模块，不重复实现）
+await check('结构校验: validate 全绿', async () => {
+  const r = await runValidate();
+  return { ok: r.failed === 0, evidence: `${r.passed}/${r.total} PASSED` };
+});
+
+// 3) 规则库 schema 断言：每条规则必备字段（id/keywords/action/verify）
+await check('规则库 schema: triggers.json', async () => {
+  const db = JSON.parse(await src('registry/triggers.json'));
+  const bad = (db.rules || []).filter(r => !(r.id && Array.isArray(r.keywords) && r.action && r.verify && r.verify.pass));
+  return { ok: (db.rules?.length ?? 0) >= 11 && bad.length === 0, evidence: `rules=${db.rules?.length} bad=${bad.length}` };
+});
+// 4) 功能索引 schema：每条功能必备字段（id/triggers/actions/verify）
+await check('功能索引 schema: function-index.json', async () => {
+  const db = JSON.parse(await src('registry/function-index.json'));
+  const funcs = (db.categories || []).flatMap(c => c.functions || []);
+  const bad = funcs.filter(f => !(f.id && f.triggers?.length && f.actions?.length && f.verify));
+  return { ok: funcs.length >= 12 && bad.length === 0, evidence: `functions=${funcs.length} bad=${bad.length}` };
+});
+
+// 5) 流水线结构断言：官方三层语法齐全
+await check('流水线结构: .cnb.yml 三层 + 门禁事件', async () => {
+  const t = await src('.cnb.yml');
+  const need = ['main:', 'push:', 'pull_request:', 'docker:', 'volumes:', 'copy-on-write', 'stages:', 'jobs:', 'script:', 'runner:', 'cpus:'];
+  const missing = need.filter(k => !t.includes(k));
+  return { ok: missing.length === 0, evidence: missing.length ? '缺: ' + missing.join(',') : '结构齐全' };
+});
+// 6) Issue 模板声明头字段
+await check('Issue 模板: 声明头五字段', async () => {
+  const t = await src('.cnb/ISSUE_TEMPLATE/1-general.md');
+  const need = ['module', 'version', 'type', 'target', 'depends_on'];
+  const missing = need.filter(k => !t.includes(k));
+  return { ok: missing.length === 0, evidence: missing.length ? '缺: ' + missing.join(',') : '齐全' };
+});
+// 7) 批量汇总脚本行为要点（动态实测由流水线/手动执行 batch-test-summary.ps1 提供证据）
+await check('批量汇总脚本: 行为要点静态断言', async () => {
+  const t = await src('scripts/batch-test-summary.ps1');
+  const need = ['ConvertFrom-Json', 'close-marks', '.close.json', '.retry.json', 'exit 1'];
+  const missing = need.filter(k => !t.includes(k));
+  return { ok: missing.length === 0, evidence: missing.length ? '缺: ' + missing.join(',') : '要点齐全（动态实测见 close-marks/ 产物）' };
+});
+
+console.log('=== 功能级验收报告（行为断言，非存在性检查） ===');
+for (const r of results) console.log(`[${r.ok ? 'PASS' : 'FAIL'}] ${r.name} — ${r.evidence}`);
+const failed = results.filter(r => !r.ok).length;
+console.log(`验收汇总: 共 ${results.length} 项, 通过 ${results.length - failed}, 失败 ${failed}`);
+if (failed === 0) { console.log('VERIFY=ALL_PASSED'); process.exit(0); }
+else { console.log('VERIFY=HAS_FAILED'); process.exit(1); }

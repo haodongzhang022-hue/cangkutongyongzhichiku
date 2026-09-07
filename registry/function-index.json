@@ -1,0 +1,602 @@
+{
+  "version": "0.3.0",
+  "updated": "2025-09-07",
+  "purpose": "按功能索引本库全部能力：触发 → 执行 → 验证。机器可读事实源；人类可读视图 = docs/function-index.md；触发规则 = registry/triggers.json。",
+  "note": "通过标准：验证字段的 pass 条件真实达成并留证据，不是做了就算通过。证据字段缺失 = 未验证 = 视为失败。",
+  "categories": [
+    {
+      "id": "Bootstrap",
+      "name": "初始化与继承",
+      "functions": [
+        {
+          "id": "F-B1",
+          "name": "新建仓库并继承通用能力基线",
+          "description": "新仓库从零初始化并继承模板/流水线/Issue 模板，起步即达标，不从低起点开始",
+          "triggers": [
+            "新建仓库",
+            "初始化",
+            "尚未初始化",
+            "cnb-init-from",
+            "从零开始"
+          ],
+          "rule_ref": "TRG-NEW-REPO",
+          "scenario_ref": "new-repo",
+          "locations": {
+            "files": [
+              "templates/README.template.md",
+              "templates/.cnb.yml",
+              ".cnb/ISSUE_TEMPLATE/1-general.md"
+            ],
+            "web": [
+              "https://cnb.cool/dongdongxiaozu/cangkutongyongzhichiku （README 快速开始）"
+            ]
+          },
+          "actions": [
+            "建目录 + git init + remote + 本地身份",
+            "复制 templates/ 与 .cnb/ISSUE_TEMPLATE/",
+            "填声明头 module/version/type/target/depends_on",
+            "首次 push 后云端流水线全绿"
+          ],
+          "verify": {
+            "type": "script+manual",
+            "checks": [
+              "node scripts/verify.mjs 全 PASS",
+              "CNB 流水线 success"
+            ],
+            "pass": "verify exit 0 且云端 pipeline green",
+            "evidence": [
+              "verify 输出",
+              "流水线页面"
+            ]
+          }
+        },
+        {
+          "id": "F-B2",
+          "name": "能力启用勾选",
+          "description": "新仓库按需启用评审/批量构建/秘书团/跨仓库协作，勾选状态需与落实证据一致",
+          "triggers": [
+            "启用能力",
+            "能力清单",
+            "勾选能力"
+          ],
+          "rule_ref": "TRG-NEW-REPO",
+          "scenario_ref": "new-repo",
+          "locations": {
+            "files": [
+              "templates/README.template.md"
+            ],
+            "web": [
+              "https://cnb.cool/dongdongxiaozu/cangkutongyongzhichiku （README 能力清单）"
+            ]
+          },
+          "actions": [
+            "README 能力清单勾选",
+            "启用的能力进功能索引（本文件的 categories）"
+          ],
+          "verify": {
+            "type": "manual",
+            "checks": [
+              "勾选项与落实一致"
+            ],
+            "pass": "落实证据存在（对应文件/流水线/模板）",
+            "evidence": [
+              "README 勾选状态",
+              "对应文件存在"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "Task",
+      "name": "任务全周期",
+      "functions": [
+        {
+          "id": "F-T1",
+          "name": "新任务落卡与路由",
+          "description": "新需求 → 落 Issue → 秘书登记 → 行业路由 → 接力卡流转 → 门禁闭环",
+          "triggers": [
+            "新需求",
+            "新任务",
+            "新 Issue",
+            "帮我做"
+          ],
+          "rule_ref": "TRG-NEW-TASK",
+          "scenario_ref": "new-task",
+          "locations": {
+            "files": [
+              "templates/ISSUE_TEMPLATE.md",
+              ".cnb/ISSUE_TEMPLATE/1-general.md",
+              "docs/capabilities/review-mechanism.md"
+            ],
+            "web": [
+              "https://cnb.cool/dongdongxiaozu/cangkutongyongzhichiku （Issue 模板自动套用）"
+            ]
+          },
+          "actions": [
+            "落 Issue（声明头 + 验收标准）",
+            "秘书登记（需人类沟通时）",
+            "行业路由判定（禁止无路由硬跑）",
+            "接力卡五要素 + industry/architect_type",
+            "门禁状态灌坐标系"
+          ],
+          "verify": {
+            "type": "gate",
+            "checks": [
+              "接力卡 open→in_progress→done",
+              "验收标准全勾选"
+            ],
+            "pass": "卡 done 且门禁 approved 且验收人确认",
+            "evidence": [
+              "接力卡记录",
+              "坐标系状态"
+            ]
+          }
+        },
+        {
+          "id": "F-T2",
+          "name": "秘书折叠层跟踪与汇报",
+          "description": "目标登记、主动汇报、进度/阻塞上报、人类决策进 inbox，不遗漏不重复打扰",
+          "triggers": [
+            "跟踪",
+            "汇报",
+            "目标登记",
+            "拍板"
+          ],
+          "rule_ref": "TRG-HUMAN-DECISION",
+          "scenario_ref": "new-task",
+          "locations": {
+            "files": [
+              "docs/capabilities/secretary-team.md"
+            ],
+            "web": [
+              "https://cnb.cool/dongdongxiaozu/cangkutongyongzhichiku （docs 索引）"
+            ]
+          },
+          "actions": [
+            "enroll 登记（goal 原样入库不可篡改）",
+            "定期 last_report（≤100 字）",
+            "阻塞进 blockers",
+            "人类决策送 inbox"
+          ],
+          "verify": {
+            "type": "manual",
+            "checks": [
+              "折叠层心跳未过期",
+              "报告/决策有记录"
+            ],
+            "pass": "last_report 记录存在且决策已落库",
+            "evidence": [
+              "折叠层 JSON",
+              "inbox 决策记录"
+            ]
+          }
+        },
+        {
+          "id": "F-T3",
+          "name": "任务卡住断点处置",
+          "description": "卡住/无人接/超时 → 查事实 → 断点留痕 → 专职→混合→generic 逐级升级",
+          "triggers": [
+            "卡住",
+            "无人接",
+            "超时",
+            "断点",
+            "没人响应"
+          ],
+          "rule_ref": "TRG-STUCK",
+          "scenario_ref": "stuck-task",
+          "locations": {
+            "files": [
+              "docs/best-practices/scenarios/stuck-task.md"
+            ],
+            "web": [
+              "https://cnb.cool/dongdongxiaozu/cangkutongyongzhichiku （情景手册）"
+            ]
+          },
+          "actions": [
+            "查接力卡队列与注册表",
+            "断点事实写卡 note（不留聊天里）",
+            "按 专职→混合→generic 找接手者",
+            "超阈值上报总师/人类"
+          ],
+          "verify": {
+            "type": "manual",
+            "checks": [
+              "断点留痕存在",
+              "有接手者或已升级"
+            ],
+            "pass": "接力卡 note 记录断点且状态推进",
+            "evidence": [
+              "接力卡历史"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "Quality",
+      "name": "质量门禁",
+      "functions": [
+        {
+          "id": "F-Q1",
+          "name": "骨架与功能自动校验（做了 ≠ 通过）",
+          "description": "结构校验（validate）+ 行为断言（verify）：真实执行样例并核对输出，缺证据视为失败",
+          "triggers": [
+            "校验",
+            "验证",
+            "全绿",
+            "通过",
+            "verify"
+          ],
+          "rule_ref": "TRG-VERIFY",
+          "scenario_ref": "new-capability",
+          "locations": {
+            "files": [
+              "scripts/validate.mjs",
+              "scripts/verify.mjs",
+              ".cnb.yml"
+            ],
+            "web": [
+              "https://cnb.cool/dongdongxiaozu/cangkutongyongzhichiku （流水线自动跑）"
+            ]
+          },
+          "actions": [
+            "validate.mjs 结构检查（35 项）",
+            "verify.mjs 行为断言（触发引擎样例/规则库 schema/流水线结构/模板字段）",
+            "任一失败 exit 1，禁止蒙混"
+          ],
+          "verify": {
+            "type": "script",
+            "checks": [
+              "node scripts/verify.mjs exit 0"
+            ],
+            "pass": "全部检查 PASS 且每条带证据",
+            "evidence": [
+              "verify 输出"
+            ]
+          }
+        },
+        {
+          "id": "F-Q2",
+          "name": "自动触发评审",
+          "description": "PR/高危变更自动进评审流水线，结论灌状态，放行或打回闭环",
+          "triggers": [
+            "PR 评审",
+            "评审一下",
+            "高危变更",
+            "打回"
+          ],
+          "rule_ref": "TRG-REVIEW",
+          "scenario_ref": "review",
+          "locations": {
+            "files": [
+              "docs/capabilities/review-mechanism.md",
+              "docs/gates/gates.md",
+              ".cnb.yml (pull_request 门禁)"
+            ],
+            "web": [
+              "https://cnb.cool/dongdongxiaozu/cangkutongyongzhichiku （PR 流水线）"
+            ]
+          },
+          "actions": [
+            "流水线门禁先行（批量构建测试）",
+            "评审分配（注册表）",
+            "结论标签 merge/proceed/fix_bug/...",
+            "状态灌坐标系（approved/rejected）",
+            "超时升级"
+          ],
+          "verify": {
+            "type": "gate",
+            "checks": [
+              "评审结论落盘",
+              "坐标系状态真实"
+            ],
+            "pass": "全门禁 approved 才合并；任一 rejected 禁止合并",
+            "evidence": [
+              "评审标签",
+              "坐标系状态"
+            ]
+          }
+        },
+        {
+          "id": "F-Q3",
+          "name": "批量汇总构建与测试逐项关闭",
+          "description": "等待窗口聚集 → 一次构建一次测试（共享缓存）→ 汇总报告 → 每测试后单独关闭，失败隔离",
+          "triggers": [
+            "批量",
+            "一批任务",
+            "汇总构建",
+            "一次构建",
+            "每测试后关闭"
+          ],
+          "rule_ref": "TRG-BATCH",
+          "scenario_ref": "batch",
+          "locations": {
+            "files": [
+              "docs/capabilities/batch-build-test.md",
+              "scripts/batch-test-summary.ps1",
+              ".cnb.yml"
+            ],
+            "web": [
+              "https://cnb.cool/dongdongxiaozu/cangkutongyongzhichiku （流水线）"
+            ]
+          },
+          "actions": [
+            "等待窗口聚集任务",
+            "批内单次依赖安装 + 声明式缓存",
+            "测试一次跑完",
+            "汇总报告（JSON）",
+            "passed → close 标记；failed → retry 卡"
+          ],
+          "verify": {
+            "type": "script",
+            "checks": [
+              "batch-test-summary.ps1 样例实测（2 pass 1 fail → 2 close + 1 retry，exit 1）"
+            ],
+            "pass": "close/retry 标记数量与样例一致且退出码正确",
+            "evidence": [
+              "close-marks/ 目录产物"
+            ]
+          }
+        },
+        {
+          "id": "F-Q4",
+          "name": "上游升级门禁",
+          "description": "分层迭代（L0-L4）+ smoke-test 全绿才继续用，失败回退 known-good 快照",
+          "triggers": [
+            "升级",
+            "新版本",
+            "上游发布",
+            "迁移"
+          ],
+          "rule_ref": "TRG-UPGRADE",
+          "scenario_ref": "upgrade",
+          "locations": {
+            "files": [
+              "docs/iteration/iteration-model.md",
+              "docs/gates/gates.md"
+            ],
+            "web": [
+              "https://cnb.cool/dongdongxiaozu/cangkutongyongzhichiku （docs 索引）"
+            ]
+          },
+          "actions": [
+            "分层判断（官方组件自动迭代/薄壳最小化/preset 独立演进）",
+            "CHANGELOG 留痕",
+            "smoke-test 全绿",
+            "失败回退快照"
+          ],
+          "verify": {
+            "type": "manual",
+            "checks": [
+              "smoke-test 报告存在"
+            ],
+            "pass": "smoke-test 全绿报告 + CHANGELOG 记录",
+            "evidence": [
+              "smoke-test 输出",
+              "CHANGELOG 条目"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "Collaboration",
+      "name": "协作与授权",
+      "functions": [
+        {
+          "id": "F-C1",
+          "name": "跨仓库协作开启",
+          "description": "登记 → 限时限地限权授权 → 接力卡跨界 → 门禁互通 → 收尾回写与令牌回收",
+          "triggers": [
+            "跨仓库",
+            "新仓库加入",
+            "引用别仓能力",
+            "depends_on"
+          ],
+          "rule_ref": "TRG-CROSS-REPO",
+          "scenario_ref": "cross-repo",
+          "locations": {
+            "files": [
+              "docs/capabilities/cross-repo-collab.md",
+              "docs/best-practices/cnb-showcase.md"
+            ],
+            "web": [
+              "https://cnb.cool/dongdongxiaozu/cangkutongyongzhichiku （情景手册）"
+            ]
+          },
+          "actions": [
+            "仓库登记（身份/行业/能力/负责人）",
+            "授权令牌（限时/限地/限权）",
+            "接力卡跨界（来源仓+目标仓）",
+            "坐标系状态互通",
+            "收尾回写 + 令牌回收"
+          ],
+          "verify": {
+            "type": "manual",
+            "checks": [
+              "登记项齐全",
+              "授权三约束",
+              "接力卡闭环"
+            ],
+            "pass": "登记+授权+done 闭环完成且有记录",
+            "evidence": [
+              "注册表条目",
+              "令牌记录",
+              "接力卡"
+            ]
+          }
+        },
+        {
+          "id": "F-C2",
+          "name": "人类拍板",
+          "description": "决策请求进 inbox → 人类拍板（accepted/overruled）→ 落库 → 回写接力卡",
+          "triggers": [
+            "需要决策",
+            "规则冲突",
+            "高危取舍",
+            "审批",
+            "overruled"
+          ],
+          "rule_ref": "TRG-HUMAN-DECISION",
+          "scenario_ref": "human-decision",
+          "locations": {
+            "files": [
+              "docs/best-practices/scenarios/human-decision.md",
+              "docs/capabilities/secretary-team.md"
+            ],
+            "web": [
+              "https://cnb.cool/dongdongxiaozu/cangkutongyongzhichiku （情景手册）"
+            ]
+          },
+          "actions": [
+            "决策请求送 inbox（附上下文与取舍）",
+            "人类拍板落库（overruled 记理由进校准回路）",
+            "决定回写接力卡继续流转",
+            "多域规则冲突显式上报，禁止私自取舍"
+          ],
+          "verify": {
+            "type": "manual",
+            "checks": [
+              "inbox 条目有 verdict",
+              "接力卡已推进"
+            ],
+            "pass": "决策落库且阻塞解除",
+            "evidence": [
+              "inbox 决策记录"
+            ]
+          }
+        },
+        {
+          "id": "F-C3",
+          "name": "密钥凭据授权",
+          "description": "凭据服务 + 人工审批，AI 不经手；高敏数据不送云端；异常吊销留痕",
+          "triggers": [
+            "密钥",
+            "令牌",
+            "凭据",
+            "token",
+            "高敏数据"
+          ],
+          "rule_ref": "TRG-SECRET",
+          "scenario_ref": "secret",
+          "locations": {
+            "files": [
+              "docs/best-practices/scenarios/secret.md",
+              "docs/capabilities/cross-repo-collab.md"
+            ],
+            "web": [
+              "https://cnb.cool/dongdongxiaozu/cangkutongyongzhichiku （情景手册）"
+            ]
+          },
+          "actions": [
+            "凭据服务 + 人工审批流转",
+            "限时/限地/限权最小权限令牌",
+            "高敏数据脱敏最小集",
+            "异常吊销令牌并留痕"
+          ],
+          "verify": {
+            "type": "manual",
+            "checks": [
+              "审批记录存在",
+              "令牌三约束",
+              "无密钥入仓（.gitignore/扫描）"
+            ],
+            "pass": "凭据不经手 AI 且无密钥入库",
+            "evidence": [
+              "审批记录",
+              "git 扫描结果"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "Evolution",
+      "name": "能力进化",
+      "functions": [
+        {
+          "id": "F-E1",
+          "name": "新能力沉淀",
+          "description": "重复劳动/路由未命中 → generic 兜底跑通 → 共性上提主干/领域特有进领域包 → 端到端验证 landed",
+          "triggers": [
+            "重复劳动",
+            "又要重造",
+            "路由未命中",
+            "缺能力",
+            "新行业"
+          ],
+          "rule_ref": "TRG-NEW-CAPABILITY",
+          "scenario_ref": "new-capability",
+          "locations": {
+            "files": [
+              "docs/iteration/iteration-model.md",
+              "docs/best-practices/README.md"
+            ],
+            "web": [
+              "https://cnb.cool/dongdongxiaozu/cangkutongyongzhichiku（情景手册维护规则）"
+            ]
+          },
+          "actions": [
+            "generic 兜底保证不断链",
+            "识别共性 vs 领域特有",
+            "上提主干或建领域包（新增代替修改）",
+            "注册表/索引/校验收录",
+            "端到端验证通过置 landed"
+          ],
+          "verify": {
+            "type": "gate",
+            "checks": [
+              "新条目收录（索引+校验+CHANGELOG）",
+              "端到端演练通过"
+            ],
+            "pass": "路由→接力→门禁→交付 全链路验证通过",
+            "evidence": [
+              "演练记录",
+              "验证输出"
+            ]
+          }
+        },
+        {
+          "id": "F-E2",
+          "name": "触发规则库维护（本机制自举）",
+          "description": "新增情景/功能 → 同步 triggers.json 规则与功能索引条目，schema 断言通过才落地",
+          "triggers": [
+            "新增规则",
+            "维护索引",
+            "规则库"
+          ],
+          "rule_ref": "TRG-GENERIC",
+          "scenario_ref": "new-capability",
+          "locations": {
+            "files": [
+              "registry/triggers.json",
+              "registry/function-index.json",
+              "scripts/verify.mjs"
+            ],
+            "web": [
+              "https://cnb.cool/dongdongxiaozu/cangkutongyongzhichiku （registry/）"
+            ]
+          },
+          "actions": [
+            "写情景/功能文档",
+            "triggers.json 加规则（id/keywords/action/verify）",
+            "function-index.json 加条目",
+            "verify.mjs schema 断言通过",
+            "PR + 门禁 + CHANGELOG"
+          ],
+          "verify": {
+            "type": "script",
+            "checks": [
+              "verify.mjs 中规则库 schema 检查 PASS"
+            ],
+            "pass": "schema 断言全过（每条规则必备字段）",
+            "evidence": [
+              "verify 输出"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

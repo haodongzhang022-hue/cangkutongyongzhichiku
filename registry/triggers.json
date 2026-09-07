@@ -1,0 +1,393 @@
+{
+  "version": "0.3.0",
+  "updated": "2025-09-07",
+  "purpose": "条件触发规则库：任意输入文本（需求/变更/报错）与 keywords 匹配命中 → 按 action 执行 → 按 verify 验收。消费方：scripts/trigger-match.mjs（引擎）、.cnb.yml（流水线 smoke）、任何协作会话。",
+  "evaluation": "为真才算触发成功：命中规则 + 执行 action + 验收通过（verify 的 pass 条件达成且有证据）。只命中不验收 = 无效触发。",
+  "rules": [
+    {
+      "id": "TRG-NEW-REPO",
+      "name": "新建仓库初始化",
+      "priority": "P1",
+      "keywords": [
+        "新建仓库",
+        "初始化",
+        "尚未初始化",
+        "cnb-init-from",
+        "裸库迁移",
+        "从零开始",
+        "新仓库"
+      ],
+      "action": {
+        "scenario": "new-repo",
+        "guide": "docs/best-practices/scenarios/new-repo.md",
+        "artifact": [
+          "README 带声明头",
+          ".cnb.yml",
+          "Issue 模板",
+          "首次流水线全绿"
+        ]
+      },
+      "verify": {
+        "type": "script+manual",
+        "check": "templates 复制齐全 + verify 全 PASS + 云端流水线绿",
+        "pass": [
+          "scripts/verify.mjs exit 0",
+          "CNB pipeline green"
+        ],
+        "evidence": [
+          "verify 输出",
+          "流水线页面"
+        ]
+      }
+    },
+    {
+      "id": "TRG-NEW-TASK",
+      "name": "新任务落卡路由",
+      "priority": "P1",
+      "keywords": [
+        "新需求",
+        "新任务",
+        "新 Issue",
+        "帮我做",
+        "分配任务",
+        "任务卡"
+      ],
+      "action": {
+        "scenario": "new-task",
+        "guide": "docs/best-practices/scenarios/new-task.md",
+        "artifact": [
+          "Issue（声明头+验收标准）",
+          "接力卡已入队",
+          "门禁状态已灌"
+        ]
+      },
+      "verify": {
+        "type": "gate",
+        "check": "接力卡 open→done 全程可追踪",
+        "pass": [
+          "卡 done",
+          "验收标准全勾选",
+          "门禁 approved"
+        ],
+        "evidence": [
+          "接力卡记录",
+          "坐标系状态"
+        ]
+      }
+    },
+    {
+      "id": "TRG-REVIEW",
+      "name": "评审触发",
+      "priority": "P1",
+      "keywords": [
+        "评审",
+        "PR",
+        "打回",
+        "高危变更",
+        "审查"
+      ],
+      "action": {
+        "scenario": "review",
+        "guide": "docs/best-practices/scenarios/review.md",
+        "artifact": [
+          "评审结论（处置标签）",
+          "坐标系状态更新",
+          "合并或打回闭环"
+        ]
+      },
+      "verify": {
+        "type": "gate",
+        "check": "结论落盘 + 状态真实",
+        "pass": [
+          "approved 才合并",
+          "rejected 必须 block"
+        ],
+        "evidence": [
+          "评审标签",
+          "坐标系"
+        ]
+      }
+    },
+    {
+      "id": "TRG-BATCH",
+      "name": "批量构建测试",
+      "priority": "P2",
+      "keywords": [
+        "批量",
+        "一批任务",
+        "汇总构建",
+        "一次构建",
+        "每测试后关闭",
+        "测试汇总"
+      ],
+      "action": {
+        "scenario": "batch",
+        "guide": "docs/best-practices/scenarios/batch.md",
+        "artifact": [
+          "批汇总 JSON",
+          "close 标记",
+          "retry 卡"
+        ]
+      },
+      "verify": {
+        "type": "script",
+        "check": "batch-test-summary.ps1 样例实测",
+        "pass": [
+          "close/retry 标记数量与样例一致",
+          "退出码正确"
+        ],
+        "evidence": [
+          "close-marks/ 产物"
+        ]
+      }
+    },
+    {
+      "id": "TRG-CROSS-REPO",
+      "name": "跨仓库协作",
+      "priority": "P2",
+      "keywords": [
+        "跨仓库",
+        "跨仓",
+        "新仓库加入",
+        "引用别仓",
+        "depends_on"
+      ],
+      "action": {
+        "scenario": "cross-repo",
+        "guide": "docs/best-practices/scenarios/cross-repo.md",
+        "artifact": [
+          "注册表登记",
+          "授权令牌（三约束）",
+          "跨界接力卡闭环"
+        ]
+      },
+      "verify": {
+        "type": "manual",
+        "check": "登记+授权+闭环",
+        "pass": [
+          "登记齐全",
+          "三约束令牌",
+          "卡 done"
+        ],
+        "evidence": [
+          "注册表条目",
+          "令牌记录"
+        ]
+      }
+    },
+    {
+      "id": "TRG-STUCK",
+      "name": "任务卡住处置",
+      "priority": "P0",
+      "keywords": [
+        "卡住",
+        "无人接",
+        "超时",
+        "断点",
+        "没人响应",
+        "卡死"
+      ],
+      "action": {
+        "scenario": "stuck-task",
+        "guide": "docs/best-practices/scenarios/stuck-task.md",
+        "artifact": [
+          "接力卡断点留痕",
+          "接手者或已升级"
+        ]
+      },
+      "verify": {
+        "type": "manual",
+        "check": "断点留痕存在",
+        "pass": [
+          "note 记录断点事实",
+          "状态已推进或升级"
+        ],
+        "evidence": [
+          "接力卡历史"
+        ]
+      }
+    },
+    {
+      "id": "TRG-UPGRADE",
+      "name": "上游升级门禁",
+      "priority": "P2",
+      "keywords": [
+        "升级",
+        "新版本",
+        "上游发布",
+        "迁移",
+        "更新依赖"
+      ],
+      "action": {
+        "scenario": "upgrade",
+        "guide": "docs/best-practices/scenarios/upgrade.md",
+        "artifact": [
+          "smoke-test 报告",
+          "CHANGELOG 记录"
+        ]
+      },
+      "verify": {
+        "type": "manual",
+        "check": "smoke-test 全绿报告",
+        "pass": [
+          "全绿",
+          "CHANGELOG 留痕"
+        ],
+        "evidence": [
+          "smoke-test 输出"
+        ]
+      }
+    },
+    {
+      "id": "TRG-NEW-CAPABILITY",
+      "name": "新能力沉淀",
+      "priority": "P2",
+      "keywords": [
+        "重复劳动",
+        "又要重造",
+        "路由未命中",
+        "缺能力",
+        "新行业",
+        "更好做法"
+      ],
+      "action": {
+        "scenario": "new-capability",
+        "guide": "docs/best-practices/scenarios/new-capability.md",
+        "artifact": [
+          "新规范/模板",
+          "注册表条目（landed）",
+          "CHANGELOG 记录"
+        ]
+      },
+      "verify": {
+        "type": "gate",
+        "check": "端到端验证通过",
+        "pass": [
+          "路由→接力→门禁→交付 全链路验证"
+        ],
+        "evidence": [
+          "演练记录"
+        ]
+      }
+    },
+    {
+      "id": "TRG-HUMAN-DECISION",
+      "name": "人类拍板",
+      "priority": "P0",
+      "keywords": [
+        "需要决策",
+        "规则冲突",
+        "高危取舍",
+        "审批",
+        "拍板",
+        "overruled"
+      ],
+      "action": {
+        "scenario": "human-decision",
+        "guide": "docs/best-practices/scenarios/human-decision.md",
+        "artifact": [
+          "inbox 决策记录",
+          "接力卡已推进"
+        ]
+      },
+      "verify": {
+        "type": "manual",
+        "check": "决策落库 + 阻塞解除",
+        "pass": [
+          "verdict 记录",
+          "卡推进"
+        ],
+        "evidence": [
+          "inbox 记录"
+        ]
+      }
+    },
+    {
+      "id": "TRG-SECRET",
+      "name": "密钥凭据授权",
+      "priority": "P0",
+      "keywords": [
+        "密钥",
+        "令牌",
+        "凭据",
+        "token",
+        "高敏数据",
+        "授权"
+      ],
+      "action": {
+        "scenario": "secret",
+        "guide": "docs/best-practices/scenarios/secret.md",
+        "artifact": [
+          "授权记录（三约束）"
+        ]
+      },
+      "verify": {
+        "type": "manual",
+        "check": "凭据不经 AI + 无密钥入仓",
+        "pass": [
+          "审批记录",
+          "扫描无密钥"
+        ],
+        "evidence": [
+          "审批记录",
+          "git 扫描"
+        ]
+      }
+    },
+    {
+      "id": "TRG-VERIFY",
+      "name": "验收门禁（做了≠通过）",
+      "priority": "P1",
+      "keywords": [
+        "校验",
+        "验证",
+        "全绿",
+        "验收",
+        "通过"
+      ],
+      "action": {
+        "scenario": "new-capability",
+        "guide": "scripts/verify.mjs",
+        "artifact": [
+          "PASS 表（每项带证据）"
+        ]
+      },
+      "verify": {
+        "type": "script",
+        "check": "node scripts/verify.mjs",
+        "pass": [
+          "exit 0",
+          "每项断言有证据"
+        ],
+        "evidence": [
+          "verify 输出"
+        ]
+      }
+    },
+    {
+      "id": "TRG-GENERIC",
+      "name": "兜底：无命中路由",
+      "priority": "P3",
+      "keywords": [],
+      "action": {
+        "scenario": "new-task（路由 generic）",
+        "guide": "docs/best-practices/scenarios/new-task.md + new-capability.md",
+        "artifact": [
+          "路由判定留痕",
+          "generic 管线跑通"
+        ]
+      },
+      "verify": {
+        "type": "manual",
+        "check": "禁止无路由硬跑",
+        "pass": [
+          "有路由记录",
+          "任务不断链"
+        ],
+        "evidence": [
+          "接力卡 note"
+        ]
+      }
+    }
+  ]
+}
