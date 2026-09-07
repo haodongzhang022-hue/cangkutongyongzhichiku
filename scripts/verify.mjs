@@ -83,6 +83,28 @@ await check('批量汇总脚本: 行为要点静态断言', async () => {
   return { ok: missing.length === 0, evidence: missing.length ? '缺: ' + missing.join(',') : '要点齐全（动态实测见 close-marks/ 产物）' };
 });
 
+// 8) 基础镜像 Dockerfile 行为断言：预装 pnpm 且基于 Node
+await check('基础镜像: Dockerfile 预装 pnpm + Node', async () => {
+  const d = await src('image/Dockerfile');
+  const need = ['FROM node:', 'pnpm', 'apt-get install'];
+  const missing = need.filter(k => !d.includes(k));
+  return { ok: missing.length === 0, evidence: missing.length ? '缺: ' + missing.join(',') : 'Dockerfile 预装工具链齐全' };
+});
+// 9) 基础镜像文档断言：提供两种使用方式（docker.build / 制品库引用）
+await check('基础镜像文档: image/README.md 使用说明', async () => {
+  const d = await src('image/README.md');
+  const need = ['base-node', 'docker.build', 'docker.cnb.cool', 'docker push'];
+  const missing = need.filter(k => !d.includes(k));
+  return { ok: missing.length === 0, evidence: missing.length ? '缺: ' + missing.join(',') : '文档覆盖两种使用方式' };
+});
+// 10) 流水线包含镜像构建任务（build-base-image + docker push）
+await check('流水线: 基础镜像构建任务存在', async () => {
+  const t = await src('.cnb.yml');
+  const need = ['build-base-image', 'docker push', 'CNB_REPO_SLUG_LOWERCASE'];
+  const missing = need.filter(k => !t.includes(k));
+  return { ok: missing.length === 0, evidence: missing.length ? '缺: ' + missing.join(',') : '镜像构建 pipeline 已配置' };
+});
+
 console.log('=== 功能级验收报告（行为断言，非存在性检查） ===');
 for (const r of results) console.log(`[${r.ok ? 'PASS' : 'FAIL'}] ${r.name} — ${r.evidence}`);
 const failed = results.filter(r => !r.ok).length;

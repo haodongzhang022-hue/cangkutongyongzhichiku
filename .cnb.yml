@@ -3,11 +3,26 @@
 # 能力：批量汇总构建测试 + 评审前置门禁 + 条件触发引擎 smoke（规则库可消费性验收）
 main:
   push:
+    - name: build-base-image          # 构建并推送通用基础镜像（image/ 变更时触发）
+      ifModify: ["image/**"]
+      services: [docker]              # Docker-in-Docker：构建 & push 需要
+      docker:
+        image: node:20
+      runner:
+        cpus: 2
+      stages:
+        - name: build-and-push
+          script: |
+            IMAGE_TAG="${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}/base-node:latest"
+            echo "构建基础镜像 → $IMAGE_TAG"
+            docker build -t "$IMAGE_TAG" ./image/
+            echo "推送基础镜像..."
+            docker push "$IMAGE_TAG"
     - name: batch-validate
       docker:
         image: node:20
-      volumes:
-        - /root/.npm:copy-on-write   # 声明式缓存：批内共享依赖缓存
+        volumes:
+          - /root/.npm:copy-on-write   # 声明式缓存：批内共享依赖缓存
       runner:
         cpus: 2
       stages:
@@ -32,9 +47,12 @@ main:
               script: node scripts/verify.mjs        # 再过行为验收（断言+证据），然后进评审
 $:                                # 同文件声明云原生开发环境（branch-as-environment）
   vscode:
-    - docker:
+    - name: dev-environment
+      docker:
         image: node:20
+        volumes:
+          - node_modules:copy-on-write
       services: [vscode]
-      volumes:
-        - node_modules:copy-on-write
-      stages: []
+      stages:
+        - name: ready
+          script: echo "开发环境就绪（node $(node -v)）"

@@ -1,3 +1,21 @@
+# Changelog
+
+本仓库采用「新增代替修改」：升级优先新增，旧条目不删不改，全部留痕。
+
+## [v0.4.0] · 2025-09-08 · 可迭代基础镜像（L0 基建）
+
+- 新增 `image/Dockerfile`：通用可迭代基础镜像（Node 20 + pnpm + git/curl/jq/unzip + ca-certificates），新仓库不再从空仓构建；
+- 新增 `image/README.md`：基础镜像使用文档（方式A docker.build 动态构建 / 方式B 制品库直接引用）；
+- `.cnb.yml` 新增 `build-base-image` pipeline：`image/` 变更时自动构建并推送至本仓库 Docker 制品库（`base-node:latest`）；
+- `.cnb.yml` 与 `templates/.cnb.yml` 修正为新 Schema 语法（volumes 移至 docker 下，vscode stages 补空）；
+- `templates/.cnb.yml` 引用基础镜像 docker.build，新仓库复制 Dockerfile 即可秒级起步；
+- `templates/README.template.md` 增加基础镜像能力勾选项与复制指引；
+- `registry/triggers.json` 新增 TRG-BASE-IMAGE 规则（关键词：基础镜像/不空仓/秒级构建）；
+- `registry/function-index.json` 新增 F-B3 功能条目（version → 0.4.0）；
+- `scripts/validate.mjs` 收录 image/Dockerfile 与 image/README.md（35 → 37 项）；
+- `scripts/verify.mjs` 新增 3 项行为断言（Dockerfile 预装 pnpm / 文档覆盖两种方式 / 流水线镜像构建任务）；
+- README 能力地图新增基础镜像行 + 快速开始说明；docs 索引同步。
+
 ## [v0.3.0] · 2025-09-07 · 功能索引 + 条件触发 + 行为验收
 
 - 新增功能索引数据库 registry/function-index.json（17 个功能，按功能分类：触发词/做法/产物/验证/文件与网页位置）；
@@ -7,10 +25,6 @@
 - validate.mjs 重构为可复用模块（导出 runValidate），结构检查扩至 35 项；
 - .cnb.yml 流水线接入 trigger-smoke（push）与 verify-behavior（pull_request 行为验收门禁）；
 - 新增人类可读功能索引页 docs/function-index.md；README 增加功能索引行与「遇到事情先跑触发引擎」用法；docs 索引同步。
-
-# Changelog
-
-本仓库采用「新增代替修改」：升级优先新增，旧条目不删不改，全部留痕。
 
 ## [v0.2.0] · 2025-09-07 · 情景化最佳实践
 

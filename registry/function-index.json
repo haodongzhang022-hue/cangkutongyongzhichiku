@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0",
+  "version": "0.4.0",
   "updated": "2025-09-07",
   "purpose": "按功能索引本库全部能力：触发 → 执行 → 验证。机器可读事实源；人类可读视图 = docs/function-index.md；触发规则 = registry/triggers.json。",
   "note": "通过标准：验证字段的 pass 条件真实达成并留证据，不是做了就算通过。证据字段缺失 = 未验证 = 视为失败。",
@@ -82,6 +82,48 @@
             "evidence": [
               "README 勾选状态",
               "对应文件存在"
+            ]
+          }
+        },
+        {
+          "id": "F-B3",
+          "name": "可迭代基础镜像",
+          "description": "从通用 Dockerfile（Node 20 + pnpm + git/curl/jq）起步，不空仓构建，新仓库 .cnb.yml 通过 docker.build 或制品库引用即可秒级启动",
+          "triggers": [
+            "基础镜像",
+            "不空仓",
+            "秒级构建",
+            "快速构建",
+            "可迭代镜像"
+          ],
+          "rule_ref": "TRG-NEW-REPO",
+          "scenario_ref": "new-repo",
+          "locations": {
+            "files": [
+              "image/Dockerfile",
+              "image/README.md",
+              "templates/.cnb.yml"
+            ],
+            "web": [
+              "https://cnb.cool/dongdongxiaozu/cangkutongyongzhichiku （image/ 目录）"
+            ]
+          },
+          "actions": [
+            "复制 image/Dockerfile 到新仓库",
+            ".cnb.yml 配置 docker.build 指向 Dockerfile（或引用制品库镜像）",
+            "首次流水线自动构建缓存，后续秒级启动"
+          ],
+          "verify": {
+            "type": "script+manual",
+            "checks": [
+              "image/Dockerfile 存在且预装 pnpm",
+              "image/README.md 覆盖使用方式",
+              ".cnb.yml / templates/.cnb.yml 配置 docker.build"
+            ],
+            "pass": "Dockerfile 校验通过且 templates/.cnb.yml 引用基础镜像",
+            "evidence": [
+              "verify 输出",
+              "流水线构建记录"
             ]
           }
         }

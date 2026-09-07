@@ -13,14 +13,20 @@
 
 - [ ] 自动触发评审机制（docs 引用：capabilities/review-mechanism.md，流水线已配）
 - [ ] 批量构建与测试（.cnb.yml 已配：等待窗口 + 一次构建 + 逐项关闭）
+- [ ] 可迭代基础镜像（.cnb.yml 用 docker.build 引用 image/Dockerfile，不空仓起步）
 - [ ] 秘书团折叠层（如有需要：enroll 登记 + 主动汇报）
 - [ ] 跨仓库协作（depends_on 声明 + 接力卡跨界，见 cross-repo-collab.md）
 
 ## 快速开始
 
 ```
+# 复制通用能力库的基础 Dockerfile 到本仓库
+cp ../cangkutongyongzhichiku/image/Dockerfile ./image/Dockerfile
+
 npm install && npm test
 ```
+
+> 基础镜像已预装 Node 20 + pnpm + git/curl/jq，构建无需从零开始（详见 image/Dockerfile 注释）。
 
 ## 目录结构
 

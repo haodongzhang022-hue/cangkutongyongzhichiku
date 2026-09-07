@@ -1,12 +1,29 @@
 # 新仓库通用流水线模板（CNB 官方语法：触发分支/事件 → Pipeline → Stage → Job）
-# 能力：批量汇总构建 + 测试一次跑完 + 评审前置门禁（详见通用能力库 docs/best-practices/scenarios/batch.md）
+#
+# ★ 基础环境三选一（不空仓起步！从可迭代镜像开始，不做原始构建）：
+#
+#   方式A（推荐，无需预推镜像）——复制 image/Dockerfile 到本仓库，用 docker.build 动态构建：
+#     docker:
+#       build: ./image/Dockerfile     # CNB 自动构建 + 缓存 + 推送当前仓库制品库
+#
+#   方式B（最快，直接复用）——引用通用能力库已推送的 base-node 制品镜像：
+#     docker:
+#       image: docker.cnb.cool/dongdongxiaozu/cangkutongyongzhichiku/base-node:latest
+#
+#   方式C（原生）——仅技术栈基础镜像：
+#     docker:
+#       image: node:20                 # 按技术栈换镜像，例如 python:3.12 / golang:1.22
+#
+# 下面默认使用方式A（docker.build），首次会自动构建镜像（有缓存），之后秒级启动。
+# 新仓库需先复制 image/Dockerfile 到本地（方式A）或改为引用制品库镜像（方式B）。
+
 main:
   push:
     - name: build-test
       docker:
-        image: node:20            # 按技术栈换镜像，例如 python:3.12 / golang:1.22
-      volumes:
-        - /root/.npm:copy-on-write # 声明式缓存：批内共享依赖，一次安装
+        build: ./image/Dockerfile   # 从可迭代基础镜像构建（不空仓起步）
+        volumes:
+          - /root/.npm:copy-on-write   # 声明式缓存：批内共享依赖，一次安装
       runner:
         cpus: 2
       stages:
@@ -19,7 +36,7 @@ main:
   pull_request:
     - name: pre-review-lint
       docker:
-        image: node:20
+        build: ./image/Dockerfile
       runner:
         cpus: 2
       stages:
@@ -29,9 +46,12 @@ main:
               script: npm run lint
 $:                                # 云原生开发环境（可选，branch-as-environment）
   vscode:
-    - docker:
-        image: node:20
+    - name: dev-environment
+      docker:
+        build: ./image/Dockerfile
+        volumes:
+          - node_modules:copy-on-write
       services: [vscode]
-      volumes:
-        - node_modules:copy-on-write
-      stages: [npm install]
+      stages:
+        - name: ready
+          script: echo "开发环境就绪"

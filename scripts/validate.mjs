@@ -7,6 +7,8 @@ import { pathToFileURL } from 'node:url';
 const REQUIRED = [
   ['README.md', ['快速开始', '核心能力地图', '情景化最佳实践手册', '功能索引']],
   ['.cnb.yml', ['main:', 'stages', 'pull_request', 'jobs']],
+  ['image/Dockerfile', ['FROM node:', 'pnpm']],
+  ['image/README.md', ['base-node', 'Dockerfile', 'docker.cnb.cool']],
   ['.gitignore', []],
   ['.gitattributes', []],
   ['CHANGELOG.md', []],
