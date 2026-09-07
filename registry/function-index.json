@@ -516,6 +516,54 @@
               "CHANGELOG 条目"
             ]
           }
+        },
+        {
+          "id": "F-Q5",
+          "name": "增量变更感知测试（防重复全量）",
+          "description": "无代码/测试变动不重复全量（指纹缓存沿用上次）；有变动只跑受影响那批（自动依赖推断）；公交攒批一批一次跑完",
+          "triggers": [
+            "增量测试",
+            "变更感知",
+            "防全量",
+            "不重复全量",
+            "无变动也全量",
+            "只跑受影响测试",
+            "测试太多",
+            "重复测试"
+          ],
+          "rule_ref": "TRG-CHANGE-AWARE",
+          "scenario_ref": "change-aware",
+          "locations": {
+            "files": [
+              "docs/capabilities/change-aware-test.md",
+              "scripts/change-aware-test.sh",
+              "scripts/ca-plan.mjs",
+              "scripts/ca-test.conf.example",
+              "templates/change-aware-test/"
+            ],
+            "web": [
+              "https://cnb.cool/dongdongxiaozu/cangkutongyongzhichiku （能力库）"
+            ]
+          },
+          "actions": [
+            "复制 scripts/change-aware-test.sh 与 ca-plan.mjs 到仓库 scripts/",
+            ".cnb.yml 测试 stage 用 change-aware-test.sh 并挂 cache 卷",
+            "首次全量建缓存基线，之后命中缓存不重复全跑",
+            "可选写 ca-test.conf / CA_MAP_FILE 适配语言与特殊映射"
+          ],
+          "verify": {
+            "type": "script",
+            "checks": [
+              "目标仓库 --dry-run 能按 git 变更选受影响测试",
+              "scripts/ca-plan.mjs 存在",
+              "无变动重复跑命中缓存（实跑 0）"
+            ],
+            "pass": "dry-run exit 0 + ca-plan.mjs 存在 + 命中缓存",
+            "evidence": [
+              "dry-run 输出清单",
+              "缓存 results.json"
+            ]
+          }
         }
       ]
     },

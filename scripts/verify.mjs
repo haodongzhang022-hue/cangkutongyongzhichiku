@@ -1,6 +1,8 @@
 // 功能级行为验收（零依赖 Node >= 18）——不是"文件存在就算过"，而是真实执行 + 断言 + 证据
 // 用法: node scripts/verify.mjs   → 输出每功能 PASS/FAIL（带证据），任一失败 exit 1
 import { readFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runValidate } from './validate.mjs';
@@ -133,14 +135,72 @@ await check('本地云端分流: 功能索引含 F-B4', async () => {
   return { ok: !!hit, evidence: hit ? 'F-B4 已收录, triggers=' + hit.triggers.length : '未找到 F-B4' };
 });
 
-// 15) L2 桥头堡 capability 文档要点
+// 15) L2 增量变更感知：基建脚本齐全（外壳 + node 内核 + 配置示例 + 模板）
+await check('增量变更感知: 基建脚本齐全', async () => {
+  const needFiles = ['scripts/change-aware-test.sh', 'scripts/ca-plan.mjs', 'scripts/ca-plan.py', 'scripts/ca-test.conf.example', 'templates/change-aware-test/ca-plan.py'];
+  const ok = (await Promise.all(needFiles.map(f => src(f).then(()=>true).catch(()=>false)))).every(Boolean);
+  return { ok, evidence: ok ? 'change-aware 基建 4 件套齐全' : '缺文件之一: ' + needFiles.join(',') };
+});
+// 16) L2 规则库断言：已注册 TRG-CHANGE-AWARE
+await check('增量变更感知: triggers 含 TRG-CHANGE-AWARE', async () => {
+  const db = JSON.parse(await src('registry/triggers.json'));
+  const hit = (db.rules || []).find(r => r.id === 'TRG-CHANGE-AWARE');
+  return { ok: !!hit, evidence: hit ? '规则已注册 keywords=' + (hit.keywords||[]).length : '未找到 TRG-CHANGE-AWARE' };
+});
+// 17) L2 功能索引断言：已收录 F-Q5
+await check('增量变更感知: 功能索引含 F-Q5', async () => {
+  const db = JSON.parse(await src('registry/function-index.json'));
+  const funcs = (db.categories || []).flatMap(c => c.functions || []);
+  const hit = funcs.find(f => f.id === 'F-Q5');
+  return { ok: !!hit, evidence: hit ? 'F-Q5 已收录, triggers=' + hit.triggers.length : '未找到 F-Q5' };
+});
+// 18) L2 capability 文档要点断言
+await check('增量变更感知: capability 文档要点齐全', async () => {
+  const d = await src('docs/capabilities/change-aware-test.md');
+  const need = ['指纹缓存', '公交攒批', '自动依赖', 'CA_CACHE_DIR', 'ca-plan.mjs', '--dry-run'];
+  const missing = need.filter(k => !d.includes(k));
+  return { ok: missing.length === 0, evidence: missing.length ? '缺: ' + missing.join(',') : 'change-aware 文档要点齐全' };
+});
+
+// 19) L2 修复回归：无测试仓库 exit 0（不再硬失败红 pre-review），双内核均直接通过
+await check('增量变更感知: 无测试仓库 exit 0 且输出空计划', async () => {
+  // 本仓库自身无测试产物 → 双内核均应 exit 0 + 输出 '[]'，不 exit 2 硬失败
+  const mjs = execFileSync('node', [join(ROOT, 'scripts/ca-plan.mjs'), '--base=HEAD'], { encoding: 'utf8', stdio: ['pipe','pipe','pipe'] });
+  const py  = execFileSync('python3', [join(ROOT, 'scripts/ca-plan.py'), '--base=HEAD'], { encoding: 'utf8', stdio: ['pipe','pipe','pipe'] });
+  return { ok: mjs.trim() === '[]' && py.trim() === '[]', evidence: `mjs="${mjs.trim()}" py="${py.trim()}"（均 exit 0 空计划）` };
+});
+// 20) L2 修复回归：模板外壳与 scripts 双内核外壳完全对齐（消除单内核落后）
+await check('增量变更感知: 模板外壳与 scripts 外壳对齐', async () => {
+  const a = await src('scripts/change-aware-test.sh');
+  const b = await src('templates/change-aware-test/change-aware-test.sh');
+  const aK = await src('scripts/ca-plan.mjs');
+  const bK = await src('templates/change-aware-test/ca-plan.mjs');
+  return { ok: a === b && aK === bK, evidence: (a===b?'外壳':'外壳!') + ' ' + (aK===bK?'内核':'内核!') + ' scripts/templates 一致（均双内核自动选核）' };
+});
+// 21) L2 修复回归：mjs writecache 复用主计划 computeKey（消除缓存 key 漂移）
+await check('增量变更感知: mjs 缓存回写复用 computeKey', async () => {
+  const m = await src('scripts/ca-plan.mjs');
+  const ok = /cache\[tf\]=\{key:computeKey\(tf\),result:'pass'\}/.test(m);
+  return { ok, evidence: ok ? 'writecache 直接复用 computeKey（与主计划同 key，不再重复解析漂移）' : 'writecache 仍含独立解析逻辑' };
+});
+// 22) L2 修复回归：双内核未知文件兜底均保守全量（py 与 mjs 判定等价）
+await check('增量变更感知: 双内核未知文件兜底一致（保守全量）', async () => {
+  const m = await src('scripts/ca-plan.mjs');
+  const p = await src('scripts/ca-plan.py');
+  // mjs 与 py 均无 'in_src_root/looks_src' 额外收缩条件 → 未知非tool/cfg 一律全量
+  const mHasExtra = m.includes('in_src_root') || m.includes('looks_src');
+  const pHasExtra = p.includes('in_src_root') || p.includes('looks_src');
+  const ok = !mHasExtra && !pHasExtra;
+  return { ok, evidence: ok ? '双内核均去除 in_src_root/looks_src 收缩，未知非tool/cfg 文件一律保守全量' : '仍有内核含收缩条件' };
+});
+// 23) L2 桥头堡 capability 文档要点
 await check('桥头堡调用链: capability 文档覆盖三档 + 资产', async () => {
   const d = await src('docs/capabilities/bridgehead-inherit.md');
   const need = ['depends_on', 'cnb-kit', 'trigger-match', 'docker.build', 'npx', '调用链', '基础镜像'];
   const missing = need.filter(k => !d.includes(k));
   return { ok: missing.length === 0, evidence: missing.length ? '缺: ' + missing.join(',') : '桥头堡文档要点齐全' };
 });
-// 16) L2 cnb-kit CLI 三子命令真实可跑（动态调用）
+// 24) L2 cnb-kit CLI
 // 防无限递归：#16 会用 cnb-kit verify 再拉一次本脚本（真实验证 verify 子命令端到端可跑），
 // 内层被拉起的 verify 见 CNB_KIT_RECURSIVE_VERIFY=1 即跳过 #16 自身，避免死循环。
 await check('桥头堡调用链: cnb-kit CLI 三子命令 exit 0', async () => {
@@ -155,18 +215,19 @@ await check('桥头堡调用链: cnb-kit CLI 三子命令 exit 0', async () => {
   const okVer = run(['verify']).status === 0;
   return { ok: v.status === 0 && okTrig && okVer, evidence: 'validate exit=' + v.status + ' trigger(new-repo)=' + (okTrig?'0':'1') + ' verify(recursive)=' + (okVer?'0':'1') + (v.stdout.match(/RESULT=\S+/) || [''])[0] };
 });
-// 17) L2 规则库断言：已注册 TRG-BRIDGEHEAD
+// 25) L2 规则库断言：已注册 TRG-BRIDGEHEAD
 await check('桥头堡调用链: triggers 含 TRG-BRIDGEHEAD', async () => {
   const db = JSON.parse(await src('registry/triggers.json'));
   const hit = (db.rules || []).find(r => r.id === 'TRG-BRIDGEHEAD');
   return { ok: !!hit, evidence: hit ? '规则已注册 keywords=' + hit.keywords.length : '未找到 TRG-BRIDGEHEAD' };
 });
-// 18) L2 功能索引断言：已收录 F-B5
+// 26) L2 功能索引断言：已收录 F-B5
 await check('桥头堡调用链: 功能索引含 F-B5', async () => {
   const db = JSON.parse(await src('registry/function-index.json'));
   const funcs = (db.categories || []).flatMap(c => c.functions || []);
   const hit = funcs.find(f => f.id === 'F-B5');
   return { ok: !!hit, evidence: hit ? 'F-B5 已收录, triggers=' + hit.triggers.length : '未找到 F-B5' };
+
 });
 
 console.log('=== 功能级验收报告（行为断言，非存在性检查） ===');

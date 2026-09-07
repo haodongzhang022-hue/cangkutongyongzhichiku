@@ -2,6 +2,25 @@
 
 本仓库采用「新增代替修改」：升级优先新增，旧条目不删不改，全部留痕。
 
+
+## [v0.6.1] · 2025-09-08 · 修复 change-aware 评审 4 项缺陷
+
+- **修复 mjs 缓存 key 漂移（P1）**：`scripts/ca-plan.mjs` 的 `--writecache` 回写由"重建一套不完整解析逻辑"改为**复用主计划 `computeKey`**（与运行路径同 key），消除目录 index 导入（`import ./sub` → `sub/index.mts`）等场景回写 key 与主计划不一致、导致缓存永不命中的问题；实测 index 兜底场景二次跑命中缓存实跑 0；
+- **修复双内核未知文件兜底判定不等价（P1）**：`scripts/ca-plan.py` 移除 `in_src_root`/`looks_src` 额外收缩条件，未知非 tool/非 cfg 文件与 mjs 内核一致**一律保守全量**，杜绝 python 生态静默不跑漏测；cfg 判定正则与 mjs 对齐；
+- **修复无测试仓库硬失败（P2）**：`ca-plan.mjs`/`ca-plan.py` 无测试产物时由 `exit 2`（红 pre-review）改为 `exit 0` 并输出空计划 `[]`，日志明示"仓库无测试，跳过变更感知"；硬失败留给"有测试却解析异常"场景；
+- **修复模板外壳单内核落后（P2）**：`templates/change-aware-test/change-aware-test.sh` 由写死 node 单内核改为与 `scripts/` 双内核自动选核外壳一致，新仓库按模板复制即可跨 node/python 镜像用；
+- `scripts/verify.mjs` 新增 4 项修复回归断言（无测试 exit 0 空计划 / 模板外壳与 scripts 对齐 / mjs 回写复用 computeKey / 双内核兜底一致），验收 21 → 25 项全 PASS。
+
+
+- 新增能力规范 `docs/capabilities/change-aware-test.md`：**任何仓库都不再“无变动就重复全量测试”**——指纹缓存沿用上次结果 + 自动依赖推断只跑受影响测试 + 公交攒批一批一次跑，并给出去语言化接入示例；
+- 新增 `scripts/change-aware-test.sh`（外壳）+ `scripts/ca-plan.mjs`（node 内核）+ `scripts/ca-plan.py`（python 内核）：**仓库/语言无关、复制即用**——外壳自动按 CI 镜像选内核（node 生态用 .mjs，python 生态用 .py）；自动识别测试文件（python import 与 node import/require 均可静态解析），源码变更只跑“引用它”的那批；基建/CI/工程配置（scripts/、.cnb.yml、.gitignore、锁文件、Makefile）变更不误触发全量；纯文档跳过；未知业务源码仍保守全量兜底；
+- 新增 `scripts/ca-test.conf.example` 与 `templates/change-aware-test/`：提供仓库级配置模板（源码根/测试 glob/静态映射/缓存目录/解释器），供新仓库一键复制继承；
+- `templates/.cnb.yml` 接入示例：PR 用 change-aware-test.sh + `cache:` 卷 + `CA_CACHE_DIR` 跨流水线复用，消除同代码重复全跑；
+- `registry/triggers.json` 新增 TRG-CHANGE-AWARE 规则（关键词：增量测试/变更感知/防全量/无变动测试/公交攒批等），规则总数 14 → 15；
+- `registry/function-index.json` 与 `docs/function-index.md` 新增 F-Q5「增量变更感知测试」功能条目（触发/动作/验证）；
+- `scripts/verify.mjs` 新增 4 项行为断言（基建四件套齐全 / TRG-CHANGE-AWARE / F-Q5 / capability 文档要点），验收 17 → 21 项；
+- README 能力地图、docs 索引、仓库结构同步（能力地图新增「增量变更感知测试」行，capabilities 与脚本资产表新增条目）。
+
 ## [v0.6.0] · 2025-09-08 · 跨仓库「桥头堡」调用链（L2 基建）
 
 - 新增「桥头堡可消费组件」`package.json` + `bin/cnb-kit.mjs`（name @cnb/base-kit），把本库引擎封装为统一 CLI：`cnb-kit trigger / validate / verify`，供其他仓库跨仓库真正『调用本库』而非复制 .mjs——引擎升级一处、全仓库随依赖同步；

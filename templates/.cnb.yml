@@ -26,6 +26,10 @@
 #
 #   轻量校验走默认（云端），高负载/架构强依赖部分再单独加一个带 runner 的 pipeline 分流。
 #
+# ★ 增量变更感知测试（可选项，推荐）——复制 scripts/change-aware-test.sh 与 ca-plan.mjs 到本仓库
+#   scripts/，PR/commit 只跑受本次变更影响的测试 + 指纹缓存防重复全量（无变动不重复全跑）。
+#   见 docs/capabilities/change-aware-test.md 与仓库内 templates/change-aware-test/。
+#
 
 # 下面默认使用方式A（docker.build），首次会自动构建镜像（有缓存），之后秒级启动。
 # 新仓库需先复制 image/Dockerfile 到本地（方式A）或改为引用制品库镜像（方式B）。
@@ -47,6 +51,21 @@ main:
             - name: test
               script: npm test -- --runInBand
   pull_request:
+    - name: pre-review-ca-test
+      docker:
+        build: ./image/Dockerfile
+        volumes:
+          - cache:/root/.catest:rw   # 变更感知结果缓存（跨流水线复用，防重复全量）
+      env:
+        CA_CACHE_DIR: /root/.catest
+      runner:
+        cpus: 2
+      stages:
+        - name: change-aware-test
+          jobs:
+            - name: ca-test
+              script: |
+                bash scripts/change-aware-test.sh   # 只跑本次变更受影响的测试（公交攒批）
     - name: pre-review-lint
       docker:
         build: ./image/Dockerfile
