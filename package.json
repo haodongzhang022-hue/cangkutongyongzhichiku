@@ -1,0 +1,33 @@
+{
+  "name": "@cnb/base-kit",
+  "version": "0.6.0",
+  "description": "仓库通用能力库（cangkutongyongzhichiku）· 桥头堡可消费组件：把 trigger-match / validate / verify 引擎暴露为可跨仓库调用的 CLI，供其他仓库 npx / node 引用，真正『调用本库』而非复制文件",
+  "type": "module",
+  "private": false,
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=18"
+  },
+  "bin": {
+    "cnb-kit": "bin/cnb-kit.mjs"
+  },
+  "exports": {
+    ".": "./scripts/trigger-match.mjs",
+    "./trigger": "./scripts/trigger-match.mjs",
+    "./validate": "./scripts/validate.mjs",
+    "./verify": "./scripts/verify.mjs"
+  },
+  "files": [
+    "bin",
+    "scripts",
+    "registry",
+    "image",
+    "templates"
+  ],
+  "scripts": {
+    "trigger": "node bin/cnb-kit.mjs trigger",
+    "validate": "node bin/cnb-kit.mjs validate",
+    "verify": "node bin/cnb-kit.mjs verify",
+    "test": "node bin/cnb-kit.mjs verify"
+  }
+}

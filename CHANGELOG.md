@@ -2,6 +2,17 @@
 
 本仓库采用「新增代替修改」：升级优先新增，旧条目不删不改，全部留痕。
 
+## [v0.6.0] · 2025-09-08 · 跨仓库「桥头堡」调用链（L2 基建）
+
+- 新增「桥头堡可消费组件」`package.json` + `bin/cnb-kit.mjs`（name @cnb/base-kit），把本库引擎封装为统一 CLI：`cnb-kit trigger / validate / verify`，供其他仓库跨仓库真正『调用本库』而非复制 .mjs——引擎升级一处、全仓库随依赖同步；
+- 新增能力规范 `docs/capabilities/bridgehead-inherit.md`：定义桥头堡四类可消费资产（基础镜像 / 引擎脚本 / cnb-kit CLI / 模板规范）+ 三档调用深度（档1 depends_on 引用 / 档2 node 直调引擎 / 档3 cnb-kit CLI 命令），含新仓库接入 checklist 与验收要点；
+- `registry/triggers.json` 新增 TRG-BRIDGEHEAD 规则（关键词：桥头堡 / 调用本库 / cnb-kit / depends_on / 引用别仓能力 等），规则总数 14 → 15；
+- `registry/function-index.json` 新增 F-B5「跨仓库桥头堡继承与调用链」功能条目（version → 0.6.0）；
+- `scripts/validate.mjs` 收录新骨架（bridgehead-inherit.md + package.json + bin/cnb-kit.mjs，38 → 41 项）；
+- `scripts/verify.mjs` 新增 4 项行为断言（capability 文档要点 / cnb-kit CLI 三命令真实可跑 / TRG-BRIDGEHEAD / F-B5），验收 17 → 21 项；
+- README 能力地图与仓库结构、docs 索引、功能索引页同步更新（规则计数更新为 15 条）。
+- fix：`scripts/verify.mjs` #16 防无限递归——verify 子命令递归拉起本脚本时经 `CNB_KIT_RECURSIVE_VERIFY` 守卫跳过 #16 自身（原实现 `run(['verify'])` 无限自递归、verify 死循环超时，实为必修阻断缺陷）；修复后 `cnb-kit validate/trigger/verify` 与 `node scripts/verify.mjs` 均正常退出。
+
 ## [v0.5.0] · 2025-09-08 · 本地↔云端构建分流（L1 基建）
 
 - 新增能力规范 `docs/capabilities/local-cloud-build-split.md`：本地↔云端构建分流机制（self-hosted runner / 自定义构建机），覆盖 runner.namespace+tags 调度要点、自托管节点接入指引、与 L0 基础镜像配合、分流验收与留痕；
