@@ -13,6 +13,7 @@
 ## 遵循最佳实践
 
 1. 仓库登记：身份、行业类型、能力清单、负责人写入注册表；
+1. 判定继承深度：仅对齐机制 → 档1 `depends_on` 引用；要跑引擎/校验 → 档2 node 直调或档3 `cnb-kit` CLI 调用（见 docs/capabilities/bridgehead-inherit.md）；
 2. 凭据与授权：发放限时 / 限地 / 限权委托令牌；密钥经凭据服务管理、不经手 AI；
 3. 接力卡跨界：任务带来源仓与目标仓，五要素 + industry / architect_type / capabilities_required；
 4. 门禁互通：坐标系状态跨仓库可读，依赖方按真实状态决策；

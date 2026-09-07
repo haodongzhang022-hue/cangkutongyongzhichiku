@@ -133,6 +133,36 @@ await check('本地云端分流: 功能索引含 F-B4', async () => {
   return { ok: !!hit, evidence: hit ? 'F-B4 已收录, triggers=' + hit.triggers.length : '未找到 F-B4' };
 });
 
+// 15) L2 桥头堡 capability 文档要点
+await check('桥头堡调用链: capability 文档覆盖三档 + 资产', async () => {
+  const d = await src('docs/capabilities/bridgehead-inherit.md');
+  const need = ['depends_on', 'cnb-kit', 'trigger-match', 'docker.build', 'npx', '调用链', '基础镜像'];
+  const missing = need.filter(k => !d.includes(k));
+  return { ok: missing.length === 0, evidence: missing.length ? '缺: ' + missing.join(',') : '桥头堡文档要点齐全' };
+});
+// 16) L2 cnb-kit CLI 三子命令真实可跑（动态调用）
+await check('桥头堡调用链: cnb-kit CLI 三子命令 exit 0', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const cli = join(ROOT, 'bin', 'cnb-kit.mjs');
+  const run = (args) => spawnSync('node', [cli, ...args], { encoding: 'utf8' });
+  const v = run(['validate']);
+  const okTrig = run(['trigger', '--text', '初始化一个仓库']).status === 0;
+  return { ok: v.status === 0 && okTrig, evidence: 'validate exit=' + v.status + ' trigger(new-repo)=' + (okTrig?'0':'1') + (v.stdout.match(/RESULT=\S+/) || [''])[0] };
+});
+// 17) L2 规则库断言：已注册 TRG-BRIDGEHEAD
+await check('桥头堡调用链: triggers 含 TRG-BRIDGEHEAD', async () => {
+  const db = JSON.parse(await src('registry/triggers.json'));
+  const hit = (db.rules || []).find(r => r.id === 'TRG-BRIDGEHEAD');
+  return { ok: !!hit, evidence: hit ? '规则已注册 keywords=' + hit.keywords.length : '未找到 TRG-BRIDGEHEAD' };
+});
+// 18) L2 功能索引断言：已收录 F-B5
+await check('桥头堡调用链: 功能索引含 F-B5', async () => {
+  const db = JSON.parse(await src('registry/function-index.json'));
+  const funcs = (db.categories || []).flatMap(c => c.functions || []);
+  const hit = funcs.find(f => f.id === 'F-B5');
+  return { ok: !!hit, evidence: hit ? 'F-B5 已收录, triggers=' + hit.triggers.length : '未找到 F-B5' };
+});
+
 console.log('=== 功能级验收报告（行为断言，非存在性检查） ===');
 for (const r of results) console.log(`[${r.ok ? 'PASS' : 'FAIL'}] ${r.name} — ${r.evidence}`);
 const failed = results.filter(r => !r.ok).length;

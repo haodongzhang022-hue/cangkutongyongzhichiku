@@ -15,6 +15,7 @@
 |---|---|---|
 | **可迭代基础镜像** | 预装 Node 20 + pnpm + git/curl/jq 的基础镜像，新仓库不从空仓起步，构建从秒级开始 | image/README.md |
 | **本地↔云端构建分流** | 轻量校验落在本地自托管节点（自建 Runner），高负载/架构强依赖走云端；均以基础镜像为基线 | docs/capabilities/local-cloud-build-split.md |
+| **跨仓库桥头堡调用链** | 从『可复制模板』升级为『可调用桥头堡』：其他仓库 depends_on 本库，按档位消费 基础镜像/引擎脚本/cnb-kit CLI/模板——调用命令而非复制脚本，引擎升级一处全仓同步 | docs/capabilities/bridgehead-inherit.md |
 | 自动触发评审机制 | 变更自动进入评审流水线，评审结论/门禁状态自动灌入，放行或打回闭环 | docs/capabilities/review-mechanism.md |
 | 批量构建与测试 | 构建任务优先批量汇总 → 一次性构建+测试（共享缓存/单次依赖）→ 每个测试完成后单独关闭 | docs/capabilities/batch-build-test.md |
 | 秘书团 | 多秘书折叠层协作：目标登记、主动汇报、人类 inbox 拍板、指令卡投递 | docs/capabilities/secretary-team.md |
@@ -32,6 +33,8 @@
 **方式 B——云端快速继承**（新仓库在 cnb.cool 已建立时）：在云原生开发中执行 `cnb-init-from` 迁移已有仓库，或直接以本库 `templates/.cnb.yml` 为骨架新建 .cnb.yml 与 README。
 
 **方式 C——裸库/分支迁移**：本地空仓 `git clone --bare` / `git remote add` 把现有仓库 push 到新地址后，同样套用 templates/ 补齐通用能力层。
+
+**方式 D——调用桥头堡（真·桥头堡）**：需要跑本库引擎时，不复制 .mjs，而是**调用命令**——clone 本库后 `node bin/cnb-kit.mjs <trigger|validate|verify>`，或发布 `@cnb/base-kit` npm 包后 `npx cnb-kit ...` 跨仓库直调（详见 docs/capabilities/bridgehead-inherit.md 的三档调用深度）。引擎升级一处、全仓库随依赖同步。
 
 三条路都导向同一个结果：新仓库天生具备 基础镜像 / 评审机制 / 批量构建测试 / 协作规范引用，起步即达标。
 
@@ -58,6 +61,9 @@ cangkutongyongzhichiku/
 ├── image/                     # ★ 可迭代基础镜像（新仓库起步即用的基线环境）
 │   ├── Dockerfile             #   Dockerfile（Node 20 + pnpm + git/curl/jq）
 │   └── README.md              #   使用文档（docker.build / 制品库引用）
+├── package.json             # ★ 桥头堡可消费组件声明（name @cnb/base-kit，暴露 cnb-kit bin）
+├── bin/                      # ★ 桥头堡可消费 CLI（跨仓库调用引擎的落点）
+│   └── cnb-kit.mjs           #   cnb-kit trigger/validate/verify 统一命令
 ├── CHANGELOG.md              # 版本留痕（新增代替修改）
 ├── .gitignore
 ├── docs/
@@ -70,13 +76,13 @@ cangkutongyongzhichiku/
 │   └── gates/                # 通用门禁组
 ├── registry/                 # ★ 机器可读事实源（条件触发数据库）
 │   ├── function-index.json   #   功能索引（功能/触发词/位置/验证）
-│   └── triggers.json         #   条件触发规则库（14 条规则含 generic 兜底）
+│   └── triggers.json         #   条件触发规则库（15 条规则含 generic 兜底）
 ├── templates/                # 可复用模板（新仓库一键继承）
 │   ├── README.template.md
 │   ├── .cnb.yml
 │   └── ISSUE_TEMPLATE.md
 └── scripts/                  # 辅助脚本（校验 / 行为验收 / 触发引擎 / 批量汇总）
-    ├── validate.mjs          # 结构校验（38 项）
+    ├── validate.mjs          # 结构校验（41 项）
     ├── verify.mjs            # ★ 行为验收（做了≠通过：断言+证据）
     ├── trigger-match.mjs     # ★ 条件触发引擎
     └── batch-test-summary.ps1
