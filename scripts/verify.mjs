@@ -141,10 +141,15 @@ await check('桥头堡调用链: capability 文档覆盖三档 + 资产', async 
   return { ok: missing.length === 0, evidence: missing.length ? '缺: ' + missing.join(',') : '桥头堡文档要点齐全' };
 });
 // 16) L2 cnb-kit CLI 三子命令真实可跑（动态调用）
+// 防无限递归：#16 会用 cnb-kit verify 再拉一次本脚本（真实验证 verify 子命令端到端可跑），
+// 内层被拉起的 verify 见 CNB_KIT_RECURSIVE_VERIFY=1 即跳过 #16 自身，避免死循环。
 await check('桥头堡调用链: cnb-kit CLI 三子命令 exit 0', async () => {
+  if (process.env.CNB_KIT_RECURSIVE_VERIFY === '1') {
+    return { ok: true, evidence: 'inner verify（被 cnb-kit verify 递归拉起）跳过 #16 防死循环' };
+  }
   const { spawnSync } = await import('node:child_process');
   const cli = join(ROOT, 'bin', 'cnb-kit.mjs');
-  const run = (args) => spawnSync('node', [cli, ...args], { encoding: 'utf8' });
+  const run = (args) => spawnSync('node', [cli, ...args], { encoding: 'utf8', env: { ...process.env, CNB_KIT_RECURSIVE_VERIFY: '1' } });
   const v = run(['validate']);
   const okTrig = run(['trigger', '--text', '初始化一个仓库']).status === 0;
   const okVer = run(['verify']).status === 0;

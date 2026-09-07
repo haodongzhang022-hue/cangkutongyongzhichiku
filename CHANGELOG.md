@@ -11,6 +11,7 @@
 - `scripts/validate.mjs` 收录新骨架（bridgehead-inherit.md + package.json + bin/cnb-kit.mjs，38 → 41 项）；
 - `scripts/verify.mjs` 新增 4 项行为断言（capability 文档要点 / cnb-kit CLI 三命令真实可跑 / TRG-BRIDGEHEAD / F-B5），验收 17 → 21 项；
 - README 能力地图与仓库结构、docs 索引、功能索引页同步更新（规则计数更新为 15 条）。
+- fix：`scripts/verify.mjs` #16 防无限递归——verify 子命令递归拉起本脚本时经 `CNB_KIT_RECURSIVE_VERIFY` 守卫跳过 #16 自身（原实现 `run(['verify'])` 无限自递归、verify 死循环超时，实为必修阻断缺陷）；修复后 `cnb-kit validate/trigger/verify` 与 `node scripts/verify.mjs` 均正常退出。
 
 ## [v0.5.0] · 2025-09-08 · 本地↔云端构建分流（L1 基建）
 
