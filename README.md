@@ -17,6 +17,7 @@
 | **本地↔云端构建分流** | 轻量校验落在本地自托管节点（自建 Runner），高负载/架构强依赖走云端；均以基础镜像为基线 | docs/capabilities/local-cloud-build-split.md |
 | 自动触发评审机制 | 变更自动进入评审流水线，评审结论/门禁状态自动灌入，放行或打回闭环 | docs/capabilities/review-mechanism.md |
 | 批量构建与测试 | 构建任务优先批量汇总 → 一次性构建+测试（共享缓存/单次依赖）→ 每个测试完成后单独关闭 | docs/capabilities/batch-build-test.md |
+| **增量变更感知测试** | 无代码变动不重复全量（指纹缓存沿用上次）；只跑受影响那批测试（自动依赖推断，公交攒批一批一次跑） | docs/capabilities/change-aware-test.md |
 | 秘书团 | 多秘书折叠层协作：目标登记、主动汇报、人类 inbox 拍板、指令卡投递 | docs/capabilities/secretary-team.md |
 | 跨仓库协作开启规范 | 仓库登记、接力卡跨仓流转、限时限地限权授权、门禁互通 | docs/capabilities/cross-repo-collab.md |
 | CNB 最佳实践参考 | cnb.cool/examples/showcase 能力清单 → 本体系落地映射（带真实链接） | docs/best-practices/cnb-showcase.md |

@@ -1,0 +1,24 @@
+# change-aware-test.sh 配置示例（复制为 ca-test.conf 后按仓库调整，或用 CA_* 环境变量）
+# 语法：KEY=VALUE；# 开头为注释；值可带双引号。
+# 若无需特殊配置，可直接不建该文件（脚本会自动探测源码根 / 测试文件 glob）。
+
+# 源码根/glob（空格分隔）：告诉依赖解析器业务源码可能在哪里
+# CA_SRC_GLOB=src/ lib/ packages/ core/ engine/ app/
+
+# 测试文件 glob（空格分隔）；留空则自动识别 test_* / _test / *.test / *.spec 等
+# CA_TEST_GLOB=tests/*_test.py tests/test_*.py
+
+# 静态映射文件（可选，为无 import/require 的 bash 脚本测试等提供"路径→测试"兜底）
+# 每行: 路径子串|测试文件1,测试文件2
+# CA_MAP_FILE=ca-test.map
+
+# 额外"非触发"路径前缀（逗号分隔）：改动这些不算业务变更
+# CA_SKIP_EXTRA=docs/,README.md,.md,poc/,examples/
+
+# 结果缓存目录（建议用 CNB cache: 卷持久化以跨流水线复用）
+# CA_CACHE_DIR=.testcache
+
+# 运行解释器命令（默认已自动按文件扩展名选择）
+# CA_PY_CMD=python3
+# CA_NODE_CMD=node
+# CA_BASH_CMD=bash

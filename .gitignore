@@ -17,3 +17,7 @@ coverage/
 # 系统
 .DS_Store
 Thumbs.db
+
+# 变更感知测试结果缓存
+.testcache/
+.ca-plan.json

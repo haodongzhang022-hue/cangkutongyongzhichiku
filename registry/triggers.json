@@ -465,6 +465,46 @@
           "接力卡 note"
         ]
       }
+    },
+    {
+      "id": "TRG-CHANGE-AWARE",
+      "name": "增量变更感知测试",
+      "priority": "P2",
+      "keywords": [
+        "增量测试",
+        "变更感知",
+        "防全量",
+        "不重复全量",
+        "无变动测试",
+        "只跑受影响",
+        "公交攒批",
+        "增量",
+        "change-aware",
+        "全量测试太慢"
+      ],
+      "action": {
+        "scenario": "change-aware",
+        "guide": "docs/capabilities/change-aware-test.md",
+        "artifact": [
+          "scripts/change-aware-test.sh",
+          "scripts/ca-plan.mjs",
+          "结果缓存(.testcache)",
+          "受影响的测试清单"
+        ]
+      },
+      "verify": {
+        "type": "script",
+        "check": "在目标仓库用 bash scripts/change-aware-test.sh --dry-run 能按 git 变更选出受影响测试，且无变动时命中缓存跳过",
+        "pass": [
+          "bash scripts/change-aware-test.sh --dry-run exit 0",
+          "scripts/ca-plan.mjs 存在",
+          "重复跑时命中缓存（实跑 0）"
+        ],
+        "evidence": [
+          "dry-run 输出的受影响测试清单",
+          "缓存 results.json"
+        ]
+      }
     }
   ]
 }

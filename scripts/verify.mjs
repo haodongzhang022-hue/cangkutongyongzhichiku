@@ -133,6 +133,33 @@ await check('本地云端分流: 功能索引含 F-B4', async () => {
   return { ok: !!hit, evidence: hit ? 'F-B4 已收录, triggers=' + hit.triggers.length : '未找到 F-B4' };
 });
 
+// 15) L2 增量变更感知：基建脚本齐全（外壳 + node 内核 + 配置示例 + 模板）
+await check('增量变更感知: 基建脚本齐全', async () => {
+  const needFiles = ['scripts/change-aware-test.sh', 'scripts/ca-plan.mjs', 'scripts/ca-test.conf.example', 'templates/change-aware-test/change-aware-test.sh'];
+  const ok = (await Promise.all(needFiles.map(f => src(f).then(()=>true).catch(()=>false)))).every(Boolean);
+  return { ok, evidence: ok ? 'change-aware 基建 4 件套齐全' : '缺文件之一: ' + needFiles.join(',') };
+});
+// 16) L2 规则库断言：已注册 TRG-CHANGE-AWARE
+await check('增量变更感知: triggers 含 TRG-CHANGE-AWARE', async () => {
+  const db = JSON.parse(await src('registry/triggers.json'));
+  const hit = (db.rules || []).find(r => r.id === 'TRG-CHANGE-AWARE');
+  return { ok: !!hit, evidence: hit ? '规则已注册 keywords=' + (hit.keywords||[]).length : '未找到 TRG-CHANGE-AWARE' };
+});
+// 17) L2 功能索引断言：已收录 F-Q5
+await check('增量变更感知: 功能索引含 F-Q5', async () => {
+  const db = JSON.parse(await src('registry/function-index.json'));
+  const funcs = (db.categories || []).flatMap(c => c.functions || []);
+  const hit = funcs.find(f => f.id === 'F-Q5');
+  return { ok: !!hit, evidence: hit ? 'F-Q5 已收录, triggers=' + hit.triggers.length : '未找到 F-Q5' };
+});
+// 18) L2 capability 文档要点断言
+await check('增量变更感知: capability 文档要点齐全', async () => {
+  const d = await src('docs/capabilities/change-aware-test.md');
+  const need = ['指纹缓存', '公交攒批', '自动依赖', 'CA_CACHE_DIR', 'ca-plan.mjs', '--dry-run'];
+  const missing = need.filter(k => !d.includes(k));
+  return { ok: missing.length === 0, evidence: missing.length ? '缺: ' + missing.join(',') : 'change-aware 文档要点齐全' };
+});
+
 console.log('=== 功能级验收报告（行为断言，非存在性检查） ===');
 for (const r of results) console.log(`[${r.ok ? 'PASS' : 'FAIL'}] ${r.name} — ${r.evidence}`);
 const failed = results.filter(r => !r.ok).length;

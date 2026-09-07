@@ -8,6 +8,7 @@
 | secretary-team.md | 秘书团：折叠层、主动汇报、人类 inbox、指令卡、互斥锁 |
 | cross-repo-collab.md | 跨仓库协作开启规范：登记、授权、接力卡跨界、门禁互通 |
 | local-cloud-build-split.md | 本地↔云端构建分流：runner.namespace+tags 调度、自托管接入、与基础镜像配合 |
+| change-aware-test.md | ★ 通用变更感知测试：无变动不重复全量（指纹缓存）、只跑受影响测试（自动依赖推断）、公交攒批 |
 
 ## 基建资产
 | 路径 | 内容 |
@@ -38,3 +39,5 @@
 | scripts/verify.mjs | ★ 行为验收器：断言+证据，做了≠通过 |
 | scripts/validate.mjs | 本仓库骨架批量校验（依赖零安装） |
 | scripts/batch-test-summary.ps1 | 批量测试结果汇总 + 逐项关闭标记示例 |
+| scripts/change-aware-test.sh + scripts/ca-plan.mjs | ★ 通用变更感知测试基建（复制即用：防重复全量 + 增量选择 + 公交攒批） |
+| templates/change-aware-test/ | 供新仓库一键复制的变更感知测试模板（外壳+内核+配置示例） |
