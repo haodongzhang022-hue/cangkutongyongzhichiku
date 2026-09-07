@@ -21,3 +21,7 @@ Thumbs.db
 # 变更感知测试结果缓存
 .testcache/
 .ca-plan.json
+
+# python 产物
+__pycache__/
+*.pyc

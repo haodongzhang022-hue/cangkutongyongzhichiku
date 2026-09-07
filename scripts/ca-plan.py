@@ -191,8 +191,9 @@ def covered_files(tf):
 # ---- 依赖索引 ----
 test_files = find_tests()
 if not test_files:
-    sys.stderr.write("__NO_TESTS_FOUND__; use --testglob / CA_TEST_GLOB to locate tests.\n")
-    sys.exit(2)
+    sys.stderr.write("仓库无测试产物（未匹配到 test_*/*.test/*.spec 等）。跳过变更感知，直接通过。\n")
+    sys.stdout.write("[]")
+    sys.exit(0)
 
 src2tests = {}
 test2src = {}
@@ -264,17 +265,10 @@ else:
         if not hit:
             is_tool = any(f.startswith(p) or f == p or "/" + p in f for p in CA_TOOL)
             base = f.split("/")[-1]
-            is_dot_cfg = (
-                re.match(r"^\.[\w.-]+$", base) is not None
-                or re.search(r"\.(?:yml|yaml|json|toml|ini|cfg|lock|md|markdown)$", base) is not None
-                or base in ("Makefile", "Dockerfile", "justfile", "Procfile")
-            )
-            in_src_root = any(f == p or f.startswith(p) for p in SRC_ROOTS)
-            looks_src = (
-                re.search(r"\.(?:py|js|mjs|cjs|ts|tsx|jsx|go|rs|java|c|cpp|h|hpp|cs|rb|php)$", base) is not None
-                or "." not in base
-            )
-            if not (is_tool or is_dot_cfg) and (in_src_root or (looks_src and not is_tool)):
+            is_dot_cfg = re.search(r"^\.?[\w.-]+\.(?:yml|yaml|json|toml|ini|cfg|lock)$", base) is not None
+            # 与 node(mjs) 内核兜底规则保持一致：未知非 tool/非 cfg 文件一律保守全量，
+            # 绝不静默不跑导致漏测。
+            if not (is_tool or is_dot_cfg):
                 selected = set(test_files)
 
 # ---- 指纹缓存 ----

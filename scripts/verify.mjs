@@ -1,6 +1,8 @@
 // 功能级行为验收（零依赖 Node >= 18）——不是"文件存在就算过"，而是真实执行 + 断言 + 证据
 // 用法: node scripts/verify.mjs   → 输出每功能 PASS/FAIL（带证据），任一失败 exit 1
 import { readFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runValidate } from './validate.mjs';
@@ -158,6 +160,38 @@ await check('增量变更感知: capability 文档要点齐全', async () => {
   const need = ['指纹缓存', '公交攒批', '自动依赖', 'CA_CACHE_DIR', 'ca-plan.mjs', '--dry-run'];
   const missing = need.filter(k => !d.includes(k));
   return { ok: missing.length === 0, evidence: missing.length ? '缺: ' + missing.join(',') : 'change-aware 文档要点齐全' };
+});
+
+// 19) L2 修复回归：无测试仓库 exit 0（不再硬失败红 pre-review），双内核均直接通过
+await check('增量变更感知: 无测试仓库 exit 0 且输出空计划', async () => {
+  // 本仓库自身无测试产物 → 双内核均应 exit 0 + 输出 '[]'，不 exit 2 硬失败
+  const mjs = execFileSync('node', [join(ROOT, 'scripts/ca-plan.mjs'), '--base=HEAD'], { encoding: 'utf8', stdio: ['pipe','pipe','pipe'] });
+  const py  = execFileSync('python3', [join(ROOT, 'scripts/ca-plan.py'), '--base=HEAD'], { encoding: 'utf8', stdio: ['pipe','pipe','pipe'] });
+  return { ok: mjs.trim() === '[]' && py.trim() === '[]', evidence: `mjs="${mjs.trim()}" py="${py.trim()}"（均 exit 0 空计划）` };
+});
+// 20) L2 修复回归：模板外壳与 scripts 双内核外壳完全对齐（消除单内核落后）
+await check('增量变更感知: 模板外壳与 scripts 外壳对齐', async () => {
+  const a = await src('scripts/change-aware-test.sh');
+  const b = await src('templates/change-aware-test/change-aware-test.sh');
+  const aK = await src('scripts/ca-plan.mjs');
+  const bK = await src('templates/change-aware-test/ca-plan.mjs');
+  return { ok: a === b && aK === bK, evidence: (a===b?'外壳':'外壳!') + ' ' + (aK===bK?'内核':'内核!') + ' scripts/templates 一致（均双内核自动选核）' };
+});
+// 21) L2 修复回归：mjs writecache 复用主计划 computeKey（消除缓存 key 漂移）
+await check('增量变更感知: mjs 缓存回写复用 computeKey', async () => {
+  const m = await src('scripts/ca-plan.mjs');
+  const ok = /cache\[tf\]=\{key:computeKey\(tf\),result:'pass'\}/.test(m);
+  return { ok, evidence: ok ? 'writecache 直接复用 computeKey（与主计划同 key，不再重复解析漂移）' : 'writecache 仍含独立解析逻辑' };
+});
+// 22) L2 修复回归：双内核未知文件兜底均保守全量（py 与 mjs 判定等价）
+await check('增量变更感知: 双内核未知文件兜底一致（保守全量）', async () => {
+  const m = await src('scripts/ca-plan.mjs');
+  const p = await src('scripts/ca-plan.py');
+  // mjs 与 py 均无 'in_src_root/looks_src' 额外收缩条件 → 未知非tool/cfg 一律全量
+  const mHasExtra = m.includes('in_src_root') || m.includes('looks_src');
+  const pHasExtra = p.includes('in_src_root') || p.includes('looks_src');
+  const ok = !mHasExtra && !pHasExtra;
+  return { ok, evidence: ok ? '双内核均去除 in_src_root/looks_src 收缩，未知非tool/cfg 文件一律保守全量' : '仍有内核含收缩条件' };
 });
 
 console.log('=== 功能级验收报告（行为断言，非存在性检查） ===');
