@@ -63,7 +63,7 @@ cangkutongyongzhichiku/
 │   └── gates/                # 通用门禁组
 ├── registry/                 # ★ 机器可读事实源（条件触发数据库）
 │   ├── function-index.json   #   功能索引（功能/触发词/位置/验证）
-│   └── triggers.json         #   条件触发规则库（11 条规则含 generic 兜底）
+│   └── triggers.json         #   条件触发规则库（12 条规则含 generic 兜底）
 ├── templates/                # 可复用模板（新仓库一键继承）
 │   ├── README.template.md
 │   ├── .cnb.yml

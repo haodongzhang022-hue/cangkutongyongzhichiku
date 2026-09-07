@@ -48,7 +48,7 @@
 
 ## 参考
 
-- 规则库原文：registry/triggers.json（11 条规则含 generic 兜底）
-- 索引原文：registry/function-index.json（17 个功能，带文件与网页位置）
+- 规则库原文：registry/triggers.json（12 条规则含 generic 兜底）
+- 索引原文：registry/function-index.json（14 个功能，带文件与网页位置）
 - 情景文档：docs/best-practices/scenarios/（10 个）
 - 网页入口：仓库主页 https://cnb.cool/dongdongxiaozu/cangkutongyongzhichiku （README 能力地图/快速开始），流水线在仓库构建标签页

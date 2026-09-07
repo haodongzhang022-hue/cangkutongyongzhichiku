@@ -26,7 +26,7 @@
 | templates/ISSUE_TEMPLATE.md | Issue 声明头模板（module/version/type/target/depends_on） |
 | .cnb/ISSUE_TEMPLATE/1-general.md | CNB 官方约定目录的 Issue 模板（Markdown 格式） |
 | registry/function-index.json | ★ 功能索引数据库（机器可读事实源：功能/触发词/位置/验证） |
-| registry/triggers.json | ★ 条件触发规则库（11 条规则：keywords → action → verify） |
+| registry/triggers.json | ★ 条件触发规则库（12 条规则：keywords → action → verify） |
 | scripts/trigger-match.mjs | ★ 条件触发引擎：任意输入 → 命中规则/兜底 |
 | scripts/verify.mjs | ★ 行为验收器：断言+证据，做了≠通过 |
 | scripts/validate.mjs | 本仓库骨架批量校验（依赖零安装） |
