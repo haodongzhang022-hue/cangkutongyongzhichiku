@@ -9,12 +9,14 @@
 | cross-repo-collab.md | 跨仓库协作开启规范：登记、授权、接力卡跨界、门禁互通 |
 | local-cloud-build-split.md | 本地↔云端构建分流：runner.namespace+tags 调度、自托管接入、与基础镜像配合 |
 | change-aware-test.md | ★ 通用变更感知测试：无变动不重复全量（指纹缓存）、只跑受影响测试（自动依赖推断）、公交攒批 |
+| bridgehead-inherit.md | 跨仓库「桥头堡」继承与调用链：depends_on + 三档调用（引用/脚本/cnb-kit CLI），从可复制升级为可调用 |
 
 ## 基建资产
 | 路径 | 内容 |
 |---|---|
 | image/Dockerfile | ★ 可迭代基础镜像（Node 20 + pnpm + git/curl/jq），新仓库起步即用 |
 | image/README.md | 基础镜像使用文档（docker.build / 制品库引用两种方式） |
+| package.json + bin/cnb-kit.mjs | ★ 桥头堡可消费组件：cnb-kit CLI（trigger/validate/verify）跨仓库可调用 |
 
 ## 参考与治理
 | 文档 | 内容 |

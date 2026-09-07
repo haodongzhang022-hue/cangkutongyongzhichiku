@@ -1,5 +1,5 @@
 {
-  "version": "0.5.0",
+  "version": "0.6.0",
   "updated": "2025-09-08",
   "purpose": "按功能索引本库全部能力：触发 → 执行 → 验证。机器可读事实源；人类可读视图 = docs/function-index.md；触发规则 = registry/triggers.json。",
   "note": "通过标准：验证字段的 pass 条件真实达成并留证据，不是做了就算通过。证据字段缺失 = 未验证 = 视为失败。",
@@ -173,6 +173,54 @@
               "verify 输出",
               "templates/.cnb.yml 注释",
               "自托管节点流水线记录"
+            ]
+          }
+        },
+        {
+          "id": "F-B5",
+          "name": "跨仓库桥头堡继承与调用链",
+          "description": "本库从『可复制模板』升级为『可调用桥头堡』：其他仓库显式 depends_on 本库，按档位消费 基础镜像/引擎脚本/cnb-kit CLI/模板规范，起步即完整、引擎升级一处全仓同步、构建不空仓",
+          "triggers": [
+            "桥头堡",
+            "继承本库",
+            "调用本库",
+            "引用别仓能力",
+            "cnb-kit",
+            "跨仓库调用",
+            "通用能力库",
+            "depends_on"
+          ],
+          "rule_ref": "TRG-BRIDGEHEAD",
+          "scenario_ref": "cross-repo",
+          "locations": {
+            "files": [
+              "docs/capabilities/bridgehead-inherit.md",
+              "package.json",
+              "bin/cnb-kit.mjs"
+            ],
+            "web": [
+              "https://cnb.cool/dongdongxiaozu/cangkutongyongzhichiku （docs/capabilities/）"
+            ]
+          },
+          "actions": [
+            "新仓库声明头写 depends_on: cangkutongyongzhichiku",
+            "选定调用档位（档1 depends_on 引用 / 档2 node 直调引擎 / 档3 cnb-kit CLI）",
+            ".cnb.yml 引用 base-node 制品镜像或 docker.build（不空仓起步）",
+            "需要时配 runner.namespace+tags 分流（见 local-cloud-build-split）",
+            "PR 复用本库 verify 做行为验收门禁"
+          ],
+          "verify": {
+            "type": "script+manual",
+            "checks": [
+              "bin/cnb-kit.mjs trigger/validate/verify 三命令 exit 0",
+              "docs/capabilities/bridgehead-inherit.md 存在且覆盖三档调用",
+              "registry 含 TRG-BRIDGEHEAD + F-B5"
+            ],
+            "pass": "capability 文档 + cnb-kit CLI 可调 + depends_on 声明齐全",
+            "evidence": [
+              "verify 输出",
+              "cnb-kit 命令调用记录",
+              "new-repo 接入示例"
             ]
           }
         }

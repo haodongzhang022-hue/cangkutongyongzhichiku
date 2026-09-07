@@ -193,6 +193,42 @@ await check('增量变更感知: 双内核未知文件兜底一致（保守全�
   const ok = !mHasExtra && !pHasExtra;
   return { ok, evidence: ok ? '双内核均去除 in_src_root/looks_src 收缩，未知非tool/cfg 文件一律保守全量' : '仍有内核含收缩条件' };
 });
+// 23) L2 桥头堡 capability 文档要点
+await check('桥头堡调用链: capability 文档覆盖三档 + 资产', async () => {
+  const d = await src('docs/capabilities/bridgehead-inherit.md');
+  const need = ['depends_on', 'cnb-kit', 'trigger-match', 'docker.build', 'npx', '调用链', '基础镜像'];
+  const missing = need.filter(k => !d.includes(k));
+  return { ok: missing.length === 0, evidence: missing.length ? '缺: ' + missing.join(',') : '桥头堡文档要点齐全' };
+});
+// 24) L2 cnb-kit CLI
+// 防无限递归：#16 会用 cnb-kit verify 再拉一次本脚本（真实验证 verify 子命令端到端可跑），
+// 内层被拉起的 verify 见 CNB_KIT_RECURSIVE_VERIFY=1 即跳过 #16 自身，避免死循环。
+await check('桥头堡调用链: cnb-kit CLI 三子命令 exit 0', async () => {
+  if (process.env.CNB_KIT_RECURSIVE_VERIFY === '1') {
+    return { ok: true, evidence: 'inner verify（被 cnb-kit verify 递归拉起）跳过 #16 防死循环' };
+  }
+  const { spawnSync } = await import('node:child_process');
+  const cli = join(ROOT, 'bin', 'cnb-kit.mjs');
+  const run = (args) => spawnSync('node', [cli, ...args], { encoding: 'utf8', env: { ...process.env, CNB_KIT_RECURSIVE_VERIFY: '1' } });
+  const v = run(['validate']);
+  const okTrig = run(['trigger', '--text', '初始化一个仓库']).status === 0;
+  const okVer = run(['verify']).status === 0;
+  return { ok: v.status === 0 && okTrig && okVer, evidence: 'validate exit=' + v.status + ' trigger(new-repo)=' + (okTrig?'0':'1') + ' verify(recursive)=' + (okVer?'0':'1') + (v.stdout.match(/RESULT=\S+/) || [''])[0] };
+});
+// 25) L2 规则库断言：已注册 TRG-BRIDGEHEAD
+await check('桥头堡调用链: triggers 含 TRG-BRIDGEHEAD', async () => {
+  const db = JSON.parse(await src('registry/triggers.json'));
+  const hit = (db.rules || []).find(r => r.id === 'TRG-BRIDGEHEAD');
+  return { ok: !!hit, evidence: hit ? '规则已注册 keywords=' + hit.keywords.length : '未找到 TRG-BRIDGEHEAD' };
+});
+// 26) L2 功能索引断言：已收录 F-B5
+await check('桥头堡调用链: 功能索引含 F-B5', async () => {
+  const db = JSON.parse(await src('registry/function-index.json'));
+  const funcs = (db.categories || []).flatMap(c => c.functions || []);
+  const hit = funcs.find(f => f.id === 'F-B5');
+  return { ok: !!hit, evidence: hit ? 'F-B5 已收录, triggers=' + hit.triggers.length : '未找到 F-B5' };
+
+});
 
 console.log('=== 功能级验收报告（行为断言，非存在性检查） ===');
 for (const r of results) console.log(`[${r.ok ? 'PASS' : 'FAIL'}] ${r.name} — ${r.evidence}`);

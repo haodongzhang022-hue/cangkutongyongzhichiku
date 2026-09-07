@@ -442,6 +442,45 @@
       }
     },
     {
+      "id": "TRG-BRIDGEHEAD",
+      "name": "跨仓库桥头堡继承与调用链",
+      "priority": "P2",
+      "keywords": [
+        "桥头堡",
+        "继承本库",
+        "调用本库",
+        "引用别仓能力",
+        "npx cnb-kit",
+        "cnb-kit",
+        "跨仓库调用",
+        "通用能力库",
+        "depends_on"
+      ],
+      "action": {
+        "scenario": "cross-repo",
+        "guide": "docs/capabilities/bridgehead-inherit.md",
+        "artifact": [
+          "depends_on 声明",
+          "选定调用档位（引用/脚本/CLI）",
+          "cnb-kit 调用命令可跑"
+        ]
+      },
+      "verify": {
+        "type": "script+manual",
+        "check": "depends_on + 档位真实可调用",
+        "pass": [
+          "bin/cnb-kit.mjs 三个子命令 exit 0",
+          "depends_on 声明齐全",
+          "流水线复用本库 verify/trigger 门禁绿"
+        ],
+        "evidence": [
+          "verify 输出",
+          "cnb-kit 调用记录",
+          ".cnb.yml 引用/门禁"
+        ]
+      }
+    },
+    {
       "id": "TRG-GENERIC",
       "name": "兜底：无命中路由",
       "priority": "P3",
