@@ -21,6 +21,7 @@
 | **增量变更感知测试** | 无代码变动不重复全量（指纹缓存沿用上次）；只跑受影响那批测试（自动依赖推断，公交攒批一批一次跑） | docs/capabilities/change-aware-test.md |
 | 秘书团 | 多秘书折叠层协作：目标登记、主动汇报、人类 inbox 拍板、指令卡投递 | docs/capabilities/secretary-team.md |
 | 跨仓库协作开启规范 | 仓库登记、接力卡跨仓流转、限时限地限权授权、门禁互通 | docs/capabilities/cross-repo-collab.md |
+| **云端→本地回传协议** | 云端 agent 开发完把产物发回本地（git 增量/Release 附件/@local-sync 消息），本地守护自动拉增量留痕 | docs/capabilities/cloud-to-local-delivery.md |
 | CNB 最佳实践参考 | cnb.cool/examples/showcase 能力清单 → 本体系落地映射（带真实链接） | docs/best-practices/cnb-showcase.md |
 | 情景化最佳实践手册 | 遇到同类事情按情景直接执行（触发信号 → 步骤 → 产物），先查它 | docs/best-practices/README.md |
 | 功能索引与条件触发 | 以功能索引（含位置/网页/验证），条件触发引擎先命中再执行，行为级验收（做了≠通过） | docs/function-index.md |
